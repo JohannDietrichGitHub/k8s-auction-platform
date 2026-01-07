@@ -30,7 +30,7 @@ build_images:
 
 deploy-backend:
   stage: deploy
-  image: alpine/kubectl:latest
+  image: alpine/helm:latest
   script:
     - helm upgrade --install collector-backend ./helm --namespace ns-collector --create-namespace --wait --set namespace=ns-collector --set image.fullName="$CI_REGISTRY_IMAGE/backend:latest"
   only:
