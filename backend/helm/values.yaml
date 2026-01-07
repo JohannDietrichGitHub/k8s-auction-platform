@@ -1,0 +1,13 @@
+namespace: ns-collector
+
+replicaCount: 1
+
+image:
+  fullName: "registry.gitlab.com/maalsi-p5/cube-3/backend:latest"
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+resources: {}

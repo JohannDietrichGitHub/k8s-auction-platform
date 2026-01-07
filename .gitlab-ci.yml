@@ -1,5 +1,6 @@
 stages:
   - build
+  - deploy
 
 # Configuration par défaut pour utiliser Docker dans Docker (dind)
 variables:
@@ -25,4 +26,12 @@ build_images:
     - docker build -t $CI_REGISTRY_IMAGE/frontend:latest ./frontend
     - docker push $CI_REGISTRY_IMAGE/frontend:latest
   only:
-    - master
+    - main
+
+  deploy-backend:
+    stage: deploy
+    image: alpine/kubectl:latest
+    script:
+      - helm upgrade --install collector-backend ./helm --namespace ns-collector --create-namespace --wait --set namespace=ns-collector --set image.fullName="$CI_REGISTRY_IMAGE/backend:latest"
+    only:
+      - main

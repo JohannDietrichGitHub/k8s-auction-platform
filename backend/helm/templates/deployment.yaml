@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: collector-backend
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: collector-backend
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: collector-backend
+  template:
+    metadata:
+      labels:
+        app: collector-backend
+    spec:
+      # utilisation du secret pour accéder au registry GitLab
+      imagePullSecrets:
+        - name: gitlab-regcred
+      containers:
+        - name: api
+          image: "{{ .Values.image.fullName }}"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: {{ .Values.service.targetPort }}
+          env:
+            - name: ASPNETCORE_URLS
+              value: "http://0.0.0.0:{{ .Values.service.targetPort }}"
