@@ -1,0 +1,67 @@
+# Laravel
+/vendor/
+/node_modules/
+/.env
+/.env.*.local
+/.phpunit.result.cache
+/public/hot
+/storage/*.key
+/storage/*.log
+/storage/debugbar/
+/storage/framework/cache/data/
+/storage/framework/sessions/
+/storage/framework/testing/
+/storage/framework/views/
+!/storage/.gitignore
+
+# Composer
+/composer.phar
+
+# Node
+/npm-debug.log*
+/yarn-debug.log*
+/yarn-error.log*
+/pnpm-debug.log*
+/.parcel-cache
+/dist/
+/build/
+/.vite/
+/.turbo/
+/.next/
+/out/
+/.cache/
+
+# IDEs and editors
+/.idea/
+/.vscode/
+*.sublime-workspace
+*.sublime-project
+
+# OS files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Icon
+
+# Docker
+/docker-compose.override.yml
+/docker-compose.*.yml
+
+# Logs and coverage
+/storage/logs/
+/coverage/
+/.nyc_output/
+
+# Misc
+/.sass-cache
+/.grunt
+/.cache-loader
+/.php_cs.cache
+/.php_cs
+
+# Prettier/ESLint caches
+/node_modules/.cache/
+/.eslintcache
+
+# Keep example env
+!.env.example
