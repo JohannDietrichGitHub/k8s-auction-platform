@@ -32,6 +32,7 @@ deploy-backend:
   stage: deploy
   image: alpine/helm:latest
   script:
+    - kubectl config use-context gitlab/maalsi-p5/cube-3:collector-runner
     - helm upgrade --install collector-backend ./helm --namespace ns-collector --create-namespace --wait --set namespace=ns-collector --set image.fullName="$CI_REGISTRY_IMAGE/backend:latest"
   only:
     - main
