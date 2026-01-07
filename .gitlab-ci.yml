@@ -1,39 +1,53 @@
 stages:
+  - build
   - deploy
 
-# Configuration par défaut pour utiliser Docker dans Docker (dind)
 variables:
   DOCKER_HOST: tcp://docker:2375
   DOCKER_TLS_CERTDIR: ""
+  IMAGE_TAG: $CI_COMMIT_SHORT_SHA
 
 services:
   - name: docker:24.0.5-dind
     alias: docker
 
-# build_images:
-#   stage: build
-#   image: docker:24.0.5
-#   before_script:
-#     # Authentification automatique au registre GitLab
-#     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-#   script:
-#     # Build et Push du BACKEND
-#     - docker build -t $CI_REGISTRY_IMAGE/backend:latest ./backend
-#     - docker push $CI_REGISTRY_IMAGE/backend:latest
+build_images:
+  stage: build
+  image: docker:24.0.5
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    # Note le $ devant IMAGE_TAG
+    - docker build -t $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG ./backend
+    - docker push $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG
 
-#     # Build et Push du FRONTEND (React)
-#     - docker build -t $CI_REGISTRY_IMAGE/frontend:latest ./frontend
-#     - docker push $CI_REGISTRY_IMAGE/frontend:latest
-#   only:
-#     - main
+    - docker build -t $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG ./frontend
+    - docker push $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG
+  only:
+    - main
 
 deploy-backend:
   stage: deploy
-  image: 
+  image:
     name: dtzar/helm-kubectl:latest
     entrypoint: [""]
   script:
     - kubectl config use-context maalsi-p5/cube-3:collector-runner
-    - helm upgrade --install collector-backend ./backend/helm --namespace ns-collector --create-namespace --wait --set namespace=ns-collector --set image.fullName="$CI_REGISTRY_IMAGE/backend:latest"
+
+    # On recrée le secret au cas où (pour que K3s puisse tirer l'image)
+    - kubectl create secret docker-registry gitlab-registry-secret \
+      --namespace ns-collector \
+      --docker-server=$CI_REGISTRY \
+      --docker-username=$CI_DEPLOY_USER \
+      --docker-password=$CI_DEPLOY_PASSWORD \
+      --dry-run=client -o yaml | kubectl apply -f -
+
+    # On déploie en passant les bonnes variables
+    - helm upgrade --install collector-backend ./backend/helm \
+      --namespace ns-collector \
+      --create-namespace \
+      --wait \
+      --set image.repository="$CI_REGISTRY_IMAGE/backend" \
+      --set image.tag="$IMAGE_TAG"
   only:
     - main
