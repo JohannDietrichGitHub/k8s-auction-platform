@@ -33,7 +33,7 @@ deploy-backend:
     name: dtzar/helm-kubectl:latest
     entrypoint: [""]
   script:
-    - kubectl config use-context gitlab/maalsi-p5/cube-3:collector-runner
+    - kubectl config use-context maalsi-p5/cube-3:collector-runner
     - helm upgrade --install collector-backend ./backend/helm --namespace ns-collector --create-namespace --wait --set namespace=ns-collector --set image.fullName="$CI_REGISTRY_IMAGE/backend:latest"
   only:
     - main
