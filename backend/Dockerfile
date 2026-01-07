@@ -1,7 +1,7 @@
 # --- STAGE 2: PHP & Serveur ---
 FROM php:8.4-fpm-alpine
 
-# On ajoute git à la liste des installations
+# Ajout des dépendances pour compiler l'extension mongodb (autoconf, openssl-dev, etc.)
 RUN apk add --no-cache \
     nginx \
     libpng-dev \
@@ -9,7 +9,14 @@ RUN apk add --no-cache \
     zip \
     unzip \
     icu-dev \
-    git
+    git \
+    autoconf \
+    g++ \
+    make \
+    openssl-dev
+
+# Installation de l'extension PHP MongoDB
+RUN pecl install mongodb && docker-php-ext-enable mongodb
 
 RUN docker-php-ext-install pdo_mysql gd bcmath zip intl
 
