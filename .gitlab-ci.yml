@@ -1,5 +1,4 @@
 stages:
-  - build
   - deploy
 
 # Configuration par défaut pour utiliser Docker dans Docker (dind)
@@ -30,11 +29,11 @@ build_images:
 
 deploy-backend:
   stage: deploy
-  image: alpine/helm:latest
-  before_script:
-    - apk add --no-cache kubectl
+  image: 
+    name: dtzar/helm-kubectl:latest
+    entrypoint: [""]
   script:
     - kubectl config use-context gitlab/maalsi-p5/cube-3:collector-runner
-    - helm upgrade --install collector-backend ./helm --namespace ns-collector --create-namespace --wait --set namespace=ns-collector --set image.fullName="$CI_REGISTRY_IMAGE/backend:latest"
+    - helm upgrade --install collector-backend ./backend/helm --namespace ns-collector --create-namespace --wait --set namespace=ns-collector --set image.fullName="$CI_REGISTRY_IMAGE/backend:latest"
   only:
     - main
