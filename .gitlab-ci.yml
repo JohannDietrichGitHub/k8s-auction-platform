@@ -35,19 +35,9 @@ deploy-backend:
     - kubectl config use-context maalsi-p5/cube-3:collector-runner
 
     # On recrée le secret au cas où (pour que K3s puisse tirer l'image)
-    - kubectl create secret docker-registry gitlab-registry-secret \
-      --namespace ns-collector \
-      --docker-server=$CI_REGISTRY \
-      --docker-username=$CI_DEPLOY_USER \
-      --docker-password=$CI_DEPLOY_PASSWORD \
-      --dry-run=client -o yaml | kubectl apply -f -
+    - kubectl create secret docker-registry gitlab-regcred --namespace ns-collector --docker-server=$CI_REGISTRY --docker-username=$CI_DEPLOY_USER --docker-password=$CI_DEPLOY_PASSWORD --dry-run=client -o yaml | kubectl apply -f -
 
     # On déploie en passant les bonnes variables
-    - helm upgrade --install collector-backend ./backend/helm \
-      --namespace ns-collector \
-      --create-namespace \
-      --wait \
-      --set image.repository="$CI_REGISTRY_IMAGE/backend" \
-      --set image.tag="$IMAGE_TAG"
+    - helm upgrade --install collector-backend ./backend/helm --namespace ns-collector --create-namespace --wait --set namespace=ns-collector --set image.fullName="$CI_REGISTRY_IMAGE/backend:$IMAGE_TAG"
   only:
     - main
