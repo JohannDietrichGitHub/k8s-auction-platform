@@ -15,7 +15,6 @@ spec:
       labels:
         app: collector-backend
     spec:
-      # utilisation du secret pour accéder au registry GitLab
       imagePullSecrets:
         - name: gitlab-regcred
       containers:
@@ -25,7 +24,7 @@ spec:
           ports:
             - containerPort: {{ .Values.service.targetPort }}
           env:
-          # --- CONFIGURATION STATIQUE ---
+            # --- CONFIGURATION STATIQUE ---
             - name: APP_NAME
               value: "Collector-Prod"
             - name: APP_ENV
@@ -37,11 +36,7 @@ spec:
             - name: DB_CONNECTION
               value: "mongodb"
 
-
-            - name: ASPNETCORE_URLS
-              value: "http://0.0.0.0:{{ .Values.service.targetPort }}"
-
-            # --- SECRETS (Depuis le secret backend-env) ---
+            # --- SECRETS (Puisés dans le secret 'backend-env' créé par GitLab) ---
             - name: APP_KEY
               valueFrom:
                 secretKeyRef:
@@ -58,6 +53,6 @@ spec:
                   name: backend-env
                   key: DB_DATABASE
 
-          # --- DSN DYNAMIQUE ---
+            # --- DSN DYNAMIQUE ---
             - name: DB_DSN
-              value: "mongodb://admin:$(DB_PASSWORD)@mongodb-service:27017/laravel_db?authSource=admin"
+              value: "mongodb://admin:$(DB_PASSWORD)@mongodb-service:27017/$(DB_DATABASE)?authSource=admin"
