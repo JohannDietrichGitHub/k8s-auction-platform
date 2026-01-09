@@ -1,0 +1,16 @@
+namespace: ns-collector
+
+
+replicaCount: 1
+
+image:
+  repository: registry.gitlab.com/maalsi-p5/cube-3/frontend:latest # Sera écrasé par la CI
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+resources: {}
+

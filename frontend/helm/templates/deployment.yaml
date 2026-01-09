@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: collector-frontend
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: collector-frontend
+  template:
+    metadata:
+      labels:
+        app: collector-frontend
+    spec:
+      imagePullSecrets:
+        - name: gitlab-regcred
+      containers:
+        - name: vuejs
+          image: "{{ .Values.image.fullName }}"
+          ports:
+            - containerPort: 80
