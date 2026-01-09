@@ -34,10 +34,13 @@ deploy-backend:
   script:
     - kubectl config use-context maalsi-p5/cube-3:collector-runner
 
-    # On recrée le secret au cas où (pour que K3s puisse tirer l'image)
-    - kubectl create secret docker-registry gitlab-regcred --namespace ns-collector --docker-server=$CI_REGISTRY --docker-username=$CI_DEPLOY_USER --docker-password=$CI_DEPLOY_PASSWORD --dry-run=client -o yaml | kubectl apply -f -
+    # 1. Secret pour le registre (pour tirer l'image)
+    - kubectl create secret docker-registry gitlab-regcred --namespace ns-collector --docker-server=$CI_REGISTRY --docker-username="$CI_DEPLOY_USER" --docker-password="$CI_DEPLOY_PASSWORD" --dry-run=client -o yaml | kubectl apply -f -
 
-    # On déploie en passant les bonnes variables
+    # 2. Secret pour Laravel (pour l'APP_KEY et la DB)
+    - kubectl create secret generic backend-env --namespace ns-collector --from-literal=APP_KEY="$APP_KEY" --from-literal=DB_PASSWORD="$DB_PASSWORD" --from-literal=DB_DATABASE="$DB_DATABASE" --dry-run=client -o yaml | kubectl apply -f -
+
+    # 3. Déploiement Helm
     - helm upgrade --install collector-backend ./backend/helm --namespace ns-collector --create-namespace --wait --set namespace=ns-collector --set image.fullName="$CI_REGISTRY_IMAGE/backend:$IMAGE_TAG"
   only:
     - main

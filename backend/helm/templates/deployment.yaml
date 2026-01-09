@@ -25,5 +25,39 @@ spec:
           ports:
             - containerPort: {{ .Values.service.targetPort }}
           env:
+          # --- CONFIGURATION STATIQUE ---
+            - name: APP_NAME
+              value: "Collector-Prod"
+            - name: APP_ENV
+              value: "production"
+            - name: APP_DEBUG
+              value: "false"
+            - name: APP_URL
+              value: "http://localhost"
+            - name: DB_CONNECTION
+              value: "mongodb"
+
+
             - name: ASPNETCORE_URLS
               value: "http://0.0.0.0:{{ .Values.service.targetPort }}"
+
+            # --- SECRETS (Depuis le secret backend-env) ---
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: backend-env
+                  key: APP_KEY
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: backend-env
+                  key: DB_PASSWORD
+            - name: DB_DATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: backend-env
+                  key: DB_DATABASE
+
+          # --- DSN DYNAMIQUE ---
+            - name: DB_DSN
+              value: "mongodb://admin:$(DB_PASSWORD)@mongodb-service:27017/laravel_db?authSource=admin"
