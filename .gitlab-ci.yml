@@ -66,9 +66,7 @@ deploy-frontend:
   script:
     - kubectl config use-context maalsi-p5/cube-3:collector-runner
     # On installe le front via Helm
-    - helm upgrade --install collector-frontend ./frontend/helm \
-      --namespace ns-collector \
-      --set image.fullName="$CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG"
+    - helm upgrade --install collector-frontend ./frontend/helm --namespace ns-collector --set image.fullName="$CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG"
   only:
     - main
 
