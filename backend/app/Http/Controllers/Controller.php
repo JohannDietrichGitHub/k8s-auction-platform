@@ -1,6 +1,6 @@
 <?php
 
-namespace backend\app\Http\Controllers;
+namespace App\Http\Controllers;
 
 abstract class Controller
 {
