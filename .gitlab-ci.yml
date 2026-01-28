@@ -73,10 +73,10 @@ deploy-infrastructure:
   stage: deploy
   image:
     name: dtzar/helm-kubectl:latest
-    entrypoint: [ "" ]
+    entrypoint: [""]
   script:
-    - kubectl config use-context ...
-    # Utilisation du chart Bitnami pour MongoDB
+    - kubectl config use-context maalsi-p5/cube-3:collector-runner
+
     - helm repo add bitnami https://charts.bitnami.com/bitnami
     - helm repo update
     - helm upgrade --install mongodb bitnami/mongodb \
