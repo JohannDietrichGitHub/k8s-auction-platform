@@ -37,7 +37,7 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
 COPY . .
 
 # 4. On génère l'autoloader FINAL à l'intérieur de l'image
-RUN composer dump-autoload --optimize --no-dev --classmap-authoritative
+RUN composer dump-autoload --optimize --no-dev --classmap-authoritative --no-scripts
 
 # 5. Droits d'accès
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache

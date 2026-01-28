@@ -115,7 +115,8 @@ return [
 
         'mongodb' => [
             'driver' => 'mongodb',
-            'dsn' => env('DB_DSN'),
+            // Le deuxième argument '' est la valeur par défaut SI l'env est vide
+            'dsn' => env('DB_DSN', 'mongodb://127.0.0.1:27017/unused'),
             'database' => env('DB_DATABASE', 'laravel_db'),
         ],
 

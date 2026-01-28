@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use backend\app\Models\User;
+use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
