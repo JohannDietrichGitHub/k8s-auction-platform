@@ -79,9 +79,4 @@ deploy-infrastructure:
 
     - helm repo add bitnami https://charts.bitnami.com/bitnami
     - helm repo update
-    - helm upgrade --install mongodb bitnami/mongodb \
-      --namespace ns-collector \
-      --set architecture="replicaset" \
-      --set replicaCount=3 \
-      --set auth.rootPassword="$MONGODB_ROOT_PASSWORD" \
-      --set persistence.size=5Gi
+    - helm upgrade --install mongodb bitnami/mongodb --namespace ns-collector --set architecture="replicaset" --set replicaCount=3 --set auth.rootPassword='$MONGODB_ROOT_PASSWORD' --set auth.database="$MONGODB_DATABASE" --set persistence.size=5Gi
