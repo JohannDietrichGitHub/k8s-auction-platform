@@ -26,16 +26,17 @@ services:
     volumes:
       - ./frontend:/app
 
-  mysql:
-    image: mariadb:10.11
-    container_name: mysql_db
+  mongodb:
+    image: mongodb/mongodb-community-server:latest
+    container_name: mongodb_local
     environment:
-      MYSQL_DATABASE: laravel
-      MYSQL_ROOT_PASSWORD: root
+      MONGODB_INITDB_ROOT_USERNAME: admin
+      MONGODB_INITDB_ROOT_PASSWORD: password
+      MONGODB_INITDB_DATABASE: laravel_db
     ports:
-      - "3306:3306"
+      - "27017:27017"
     volumes:
-      - db-data:/var/lib/mysql
-
+      - mongodb_data:/data/db
 volumes:
+  mongodb_data:
   db-data:
