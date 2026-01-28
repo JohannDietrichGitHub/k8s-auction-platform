@@ -71,6 +71,9 @@ deploy-frontend:
 
 deploy-infrastructure:
   stage: deploy
+  image:
+    name: dtzar/helm-kubectl:latest
+    entrypoint: [ "" ]
   script:
     - kubectl config use-context ...
     # Utilisation du chart Bitnami pour MongoDB
