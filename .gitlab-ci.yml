@@ -53,8 +53,7 @@ deploy-backend:
     - kubectl create secret docker-registry gitlab-regcred --namespace ns-collector --docker-server=$CI_REGISTRY --docker-username="$CI_DEPLOY_USER" --docker-password="$CI_DEPLOY_PASSWORD" --dry-run=client -o yaml | kubectl apply -f -
 
     # 2. Secret pour Laravel (pour l'APP_KEY et la DB)
-    - kubectl create secret generic backend-env --namespace ns-collector --from-literal=APP_KEY="$APP_KEY" --from-literal=DB_PASSWORD="$MONGODB_ROOT_PASSWORD" --from-literal=DB_DATABASE="$MONGODB_DATABASE" --dry-run=client -o yaml | kubectl apply -f -
-    # 3. Déploiement Helm
+    - kubectl create secret generic backend-env --namespace ns-collector --from-literal=APP_KEY="$APP_KEY" --from-literal=DB_DATABASE="$MONGODB_DATABASE" --from-literal=DB_PASSWORD="$MONGODB_ROOT_PASSWORD" --from-literal=DB_DSN="mongodb+srv://admin:$MONGODB_ROOT_PASSWORD@mongodb-headless.ns-collector.svc.cluster.local/$MONGODB_DATABASE?authSource=admin" --dry-run=client -o yaml | kubectl apply -f -    # 3. Déploiement Helm
     - helm upgrade --install collector-backend ./backend/helm --namespace ns-collector --create-namespace --wait --set namespace=ns-collector --set image.fullName="$CI_REGISTRY_IMAGE/backend:$IMAGE_TAG"
   only:
     - main
@@ -72,18 +71,14 @@ deploy-frontend:
 
 deploy-infrastructure:
   stage: deploy
-  image:
-    name: dtzar/helm-kubectl:latest
-    entrypoint: [""]
   script:
-    - kubectl config use-context maalsi-p5/cube-3:collector-runner
-    # On met à jour le secret (au cas où tu as changé le mot de passe dans les variables GitLab)
-    - kubectl create secret generic mongodb-secret --namespace ns-collector --from-literal=password="$MONGODB_ROOT_PASSWORD" --dry-run=client -o yaml | kubectl apply -f -
-    # On applique les changements d'infrastructure
-    - kubectl apply -f infrastructure/mongodb.yaml
-  only:
-    refs:
-      - main
-    changes:
-      - infrastructure/mongodb.yaml
-      - .gitlab-ci.yml
+    - kubectl config use-context ...
+    # Utilisation du chart Bitnami pour MongoDB
+    - helm repo add bitnami https://charts.bitnami.com/bitnami
+    - helm repo update
+    - helm upgrade --install mongodb bitnami/mongodb \
+      --namespace ns-collector \
+      --set architecture="replicaset" \
+      --set replicaCount=3 \
+      --set auth.rootPassword="$MONGODB_ROOT_PASSWORD" \
+      --set persistence.size=5Gi

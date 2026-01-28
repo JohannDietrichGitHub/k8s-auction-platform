@@ -1,0 +1,3 @@
+/backend/bootstrap/cache/*
+/backend/vendor
+/backend/storage/logs/*
