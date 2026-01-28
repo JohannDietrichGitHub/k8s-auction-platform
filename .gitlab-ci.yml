@@ -17,25 +17,12 @@ build_images:
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-    # --- OPTIMISATION BACKEND ---
-    # 1. On récupère l'image 'latest' pour servir de base de cache
     - docker pull $CI_REGISTRY_IMAGE/backend:latest || true
-    # 2. On build en utilisant --cache-from
-    - docker build
-      --cache-from $CI_REGISTRY_IMAGE/backend:latest
-      -t $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG
-      -t $CI_REGISTRY_IMAGE/backend:latest
-      ./backend
+    - docker build --cache-from $CI_REGISTRY_IMAGE/backend:latest -t $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG -t $CI_REGISTRY_IMAGE/backend:latest ./backend
     - docker push $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG
     - docker push $CI_REGISTRY_IMAGE/backend:latest
-
-    # --- OPTIMISATION FRONTEND ---
     - docker pull $CI_REGISTRY_IMAGE/frontend:latest || true
-    - docker build
-      --cache-from $CI_REGISTRY_IMAGE/frontend:latest
-      -t $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG
-      -t $CI_REGISTRY_IMAGE/frontend:latest
-      ./frontend
+    - docker build --cache-from $CI_REGISTRY_IMAGE/frontend:latest -t $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG -t $CI_REGISTRY_IMAGE/frontend:latest ./frontend
     - docker push $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG
     - docker push $CI_REGISTRY_IMAGE/frontend:latest
   only:
@@ -48,12 +35,9 @@ deploy-backend:
     entrypoint: [""]
   script:
     - kubectl config use-context maalsi-p5/cube-3:collector-runner
-
-    # 1. Secret pour le registre (pour tirer l'image)
     - kubectl create secret docker-registry gitlab-regcred --namespace ns-collector --docker-server=$CI_REGISTRY --docker-username="$CI_DEPLOY_USER" --docker-password="$CI_DEPLOY_PASSWORD" --dry-run=client -o yaml | kubectl apply -f -
 
-    # 2. Secret pour Laravel (pour l'APP_KEY et la DB)
-    - kubectl create secret generic backend-env --namespace ns-collector --from-literal=APP_KEY="$APP_KEY" --from-literal=DB_DATABASE="$MONGODB_DATABASE" --from-literal=DB_PASSWORD="$MONGODB_ROOT_PASSWORD" --from-literal=DB_DSN="mongodb://admin:$MONGODB_ROOT_PASSWORD@mongodb-headless.ns-collector.svc.cluster.local:27017/$MONGODB_DATABASE?replicaSet=rs0&authSource=admin" --dry-run=client -o yaml | kubectl apply -f -    # 3. Déploiement Helm
+    - kubectl create secret generic backend-env --namespace ns-collector --from-literal=APP_KEY="$APP_KEY" --from-literal=DB_DATABASE="$MONGODB_DATABASE" --from-literal=DB_PASSWORD="$MONGODB_ROOT_PASSWORD" --from-literal=DB_DSN="mongodb://admin:$MONGODB_ROOT_PASSWORD@mongodb-headless.ns-collector.svc.cluster.local:27017/$MONGODB_DATABASE?replicaSet=rs0&authSource=admin" --dry-run=client -o yaml | kubectl apply -f -
     - helm upgrade --install collector-backend ./backend/helm --namespace ns-collector --create-namespace --wait --set namespace=ns-collector --set image.fullName="$CI_REGISTRY_IMAGE/backend:$IMAGE_TAG"
   only:
     - main
@@ -64,7 +48,6 @@ deploy-frontend:
     entrypoint: [""]
   script:
     - kubectl config use-context maalsi-p5/cube-3:collector-runner
-    # On installe le front via Helm
     - helm upgrade --install collector-frontend ./frontend/helm --namespace ns-collector --set image.fullName="$CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG"
   only:
     - main
@@ -76,7 +59,8 @@ deploy-infrastructure:
     entrypoint: [""]
   script:
     - kubectl config use-context maalsi-p5/cube-3:collector-runner
-
     - helm repo add bitnami https://charts.bitnami.com/bitnami
     - helm repo update
-    - helm upgrade --install mongodb bitnami/mongodb --namespace ns-collector --set architecture="replicaset" --set replicaCount=3 --set auth.rootPassword='$MONGODB_ROOT_PASSWORD' --set auth.databases[0]="$MONGODB_DATABASE" --set auth.usernames[0]="admin" --set auth.passwords[0]='$MONGODB_ROOT_PASSWORD' --set persistence.size=5Gi
+    - helm upgrade --install mongodb bitnami/mongodb --namespace ns-collector --set architecture="replicaset" --set replicaCount=3 --set auth.rootPassword="$MONGODB_ROOT_PASSWORD" --set auth.databases[0]="$MONGODB_DATABASE" --set auth.usernames[0]="admin" --set auth.passwords[0]="$MONGODB_ROOT_PASSWORD" --set persistence.size=5Gi
+  only:
+    - main
