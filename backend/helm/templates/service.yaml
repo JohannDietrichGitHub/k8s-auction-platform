@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: collector-backend
+  name: {{ .Values.fullnameOverride }}
   namespace: {{ .Values.namespace }}
   labels:
-    app: collector-backend
+    app: {{ .Values.fullnameOverride }}
 spec:
   type: {{ .Values.service.type }}
   selector:
-    app: collector-backend
+    app: {{ .Values.fullnameOverride }}
   ports:
     - protocol: TCP
       port: {{ .Values.service.port }}

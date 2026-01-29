@@ -1,19 +1,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: collector-backend
+  name: {{ .Values.fullnameOverride }}
   namespace: {{ .Values.namespace }}
   labels:
-    app: collector-backend
+    app: {{ .Values.fullnameOverride }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      app: collector-backend
+      app: {{ .Values.fullnameOverride }}
   template:
     metadata:
       labels:
-        app: collector-backend
+        app: {{ .Values.fullnameOverride }}
     spec:
       imagePullSecrets:
         - name: gitlab-regcred
