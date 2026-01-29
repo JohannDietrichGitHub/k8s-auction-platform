@@ -1,0 +1,37 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: collector-ingress
+  namespace: ns-collector
+  annotations:
+    kubernetes.io/ingress.class: traefik
+    traefik.ingress.kubernetes.io/router.priority: "100"
+    # traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  rules:
+    - http:
+        paths:
+          # --- ROUTES USER ---
+          - path: /api/users
+            pathType: Prefix
+            backend:
+              service:
+                name: backend-user
+                port:
+                  number: 80
+          # --- ROUTES COLLECTION ---
+          - path: /api/collections
+            pathType: Prefix
+            backend:
+              service:
+                name: backend-collection
+                port:
+                  number: 80
+          # --- TOUT LE RESTE (Front) ---
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: collector-frontend
+                port:
+                  number: 80
