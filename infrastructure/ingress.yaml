@@ -1,25 +1,16 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: collector-ingress
+  name: collector-ingress-api
   namespace: ns-collector
   annotations:
-    kubernetes.io/ingress.class: traefik
-    traefik.ingress.kubernetes.io/router.priority: "100"
-    # traefik.ingress.kubernetes.io/router.tls: "true"
+    # Priorité très haute pour les APIs
+    traefik.ingress.kubernetes.io/router.priority: "1000"
 spec:
+  ingressClassName: traefik
   rules:
     - http:
         paths:
-          # --- ROUTES USER ---
-          - path: /api/users
-            pathType: Prefix
-            backend:
-              service:
-                name: backend-user
-                port:
-                  number: 80
-          # --- ROUTES COLLECTION ---
           - path: /api/collections
             pathType: Prefix
             backend:
@@ -27,7 +18,27 @@ spec:
                 name: backend-collection
                 port:
                   number: 80
-          # --- TOUT LE RESTE (Front) ---
+          - path: /api/users
+            pathType: Prefix
+            backend:
+              service:
+                name: backend-user
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: collector-ingress-frontend
+  namespace: ns-collector
+  annotations:
+    # Priorité basse pour le front
+    traefik.ingress.kubernetes.io/router.priority: "1"
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
           - path: /
             pathType: Prefix
             backend:

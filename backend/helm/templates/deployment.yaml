@@ -36,6 +36,12 @@ spec:
             - name: DB_CONNECTION
               value: "mongodb"
 
+            - name: LOG_CHANNEL
+              valueFrom:
+                secretKeyRef:
+                  name: backend-env
+                  key: LOG_CHANNEL
+
             # --- SECRETS (Puisés dans le secret 'backend-env' créé par GitLab) ---
             - name: APP_KEY
               valueFrom:
