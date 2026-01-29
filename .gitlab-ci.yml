@@ -37,7 +37,7 @@ deploy-backend:
     - kubectl config use-context maalsi-p5/cube-3:collector-runner
     - kubectl create secret docker-registry gitlab-regcred --namespace ns-collector --docker-server=$CI_REGISTRY --docker-username="$CI_DEPLOY_USER" --docker-password="$CI_DEPLOY_PASSWORD" --dry-run=client -o yaml | kubectl apply -f -
 
-    - kubectl create secret generic backend-env --namespace ns-collector --from-literal=APP_KEY="${APP_KEY}" --from-literal=DB_DATABASE="${MONGODB_DATABASE}" --from-literal=DB_PASSWORD="${MONGODB_ROOT_PASSWORD}" --from-literal=DB_DSN="mongodb://admin:${MONGODB_ROOT_PASSWORD}@mongodb-headless.ns-collector.svc.cluster.local:27017/${MONGODB_DATABASE}?replicaSet=rs0&authSource=admin" --dry-run=client -o yaml | kubectl apply -f -
+    - kubectl create secret generic backend-env --namespace ns-collector --from-literal=APP_KEY="${APP_KEY}" --from-literal=DB_DATABASE="${MONGODB_DATABASE}" --from-literal=DB_PASSWORD="${MONGODB_ROOT_PASSWORD}" --from-literal=DB_DSN="mongodb://root:${MONGODB_ROOT_PASSWORD}@mongodb-headless.ns-collector.svc.cluster.local:27017/${MONGODB_DATABASE}?replicaSet=rs0&authSource=admin" --dry-run=client -o yaml | kubectl apply -f -
     - helm upgrade --install collector-backend ./backend/helm --namespace ns-collector --create-namespace --wait --set namespace=ns-collector --set image.fullName="$CI_REGISTRY_IMAGE/backend:$IMAGE_TAG"
   only:
     - main
