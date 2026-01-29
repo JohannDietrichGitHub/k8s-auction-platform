@@ -53,6 +53,9 @@ spec:
                   name: backend-env
                   key: DB_DATABASE
 
-            # --- DSN DYNAMIQUE ---
+            # --- DSN RÉCUPÉRÉ DU SECRET ---
             - name: DB_DSN
-              value: "mongodb://admin:$(DB_PASSWORD)@mongodb-service:27017/$(DB_DATABASE)?authSource=admin"
+              valueFrom:
+                secretKeyRef:
+                  name: backend-env
+                  key: DB_DSN
