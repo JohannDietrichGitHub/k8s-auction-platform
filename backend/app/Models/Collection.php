@@ -13,7 +13,6 @@ class Collection extends Model
         'name',
         'status',
         'random_number',
-        'title',
         'description'
     ];
 

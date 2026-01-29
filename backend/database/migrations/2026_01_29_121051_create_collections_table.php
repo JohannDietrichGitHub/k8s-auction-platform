@@ -9,8 +9,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('collections', function (Blueprint $collection) {
-            $collection->unique('slug');
-
             $collection->index('user_id');
 
             $collection->index(['name', 'status']);
