@@ -7,6 +7,10 @@ variables:
   DOCKER_TLS_CERTDIR: ""
   IMAGE_TAG: $CI_COMMIT_SHORT_SHA
 
+default:
+  tags:
+    - collector-runner
+
 services:
   - name: docker:24.0.5-dind
     alias: docker
