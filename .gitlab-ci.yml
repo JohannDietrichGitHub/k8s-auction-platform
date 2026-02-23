@@ -7,11 +7,13 @@ variables:
   DOCKER_HOST: tcp://docker:2375
   DOCKER_TLS_CERTDIR: ""
   IMAGE_TAG: $CI_COMMIT_SHORT_SHA
+  CS_IMAGE: $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG
+  CS_DOCKERFILE_PATH: backend/Dockerfile
 
 include:
   - local: ci/unit-tests.yml
+  - template: Security/Container-Scanning.gitlab-ci.yml
   - local: ci/sast.yml
-  - local: ci/vulnerability-scan.yml
 
 default:
   tags:
