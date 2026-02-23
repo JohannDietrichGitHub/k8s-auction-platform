@@ -1,5 +1,9 @@
 kubeProxy:
   enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
 
 alertmanager:
   enabled: true
