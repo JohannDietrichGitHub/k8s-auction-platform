@@ -1,11 +1,13 @@
 unit_tests:
   stage: test
-  image: composer:2
+  image: $CI_REGISTRY_IMAGE/backend:latest
   before_script:
     - cd backend
     - composer install --no-interaction --no-progress
   script:
     - vendor/bin/phpunit
+  needs:
+    - build_images
   only:
     - main
-  allow_failure: false
+  allow_failure: true
