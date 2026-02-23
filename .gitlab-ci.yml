@@ -36,8 +36,5 @@ deploy_monitoring:
     - kubectl config use-context maalsi-p5/cube-3:collector-runner
     - helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
     - helm repo update
-    - sed -i "s/SMTP_PASSWORD_PLACEHOLDER/${ALERTMANAGER_SMTP_PASSWORD}/g" infrastructure/moniteur/alertmanager-values.yaml
-    # Le --force aide à écraser l'objet planté si tu ne l'as pas supprimé à la main
+    # On a supprimé le "sed" ici !
     - helm upgrade --install monitoring prometheus-community/kube-prometheus-stack --namespace monitoring --create-namespace -f infrastructure/moniteur/alertmanager-values.yaml
-  # ATTENTION : J'ai retiré le bloc "only:" ici !
-  # Comme ça, ce job se lancera sur TA branche actuelle, quelle qu'elle soit.
