@@ -1,16 +1,18 @@
+kubeProxy:
+  enabled: false
+
 alertmanager:
   enabled: true
   config:
     global:
-      # L'URL de ton Webhook avec /slack ajouté à la toute fin
       slack_api_url: 'https://discord.com/api/webhooks/1475490504681717821/xs3J3Ixj0Kq_Gcb0PXR4kYJrfQ7A7Otrcoi_DZanZkNoI8UqJp_NDqHPLAqRuIF8Mru1/slack'
     route:
       group_by: ['alertname']
-      group_wait: 10s # J'ai baissé à 10s pour que le test arrive très vite
+      group_wait: 10s
       group_interval: 5m
       repeat_interval: 12h
       receiver: 'discord-receiver'
-      routes: [] # Le fameux anti-piège de Helm !
+      routes: []
     receivers:
       - name: 'null'
       - name: 'discord-receiver'
