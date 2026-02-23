@@ -12,9 +12,9 @@ alertmanager:
       group_wait: 30s
       group_interval: 5m
       repeat_interval: 12h
-      receiver: 'email-receiver'
+      receiver: 'gmail-receiver'
     receivers:
-      - name: 'email-receiver'
+      - name: 'gmail-receiver'
         email_configs:
           - to: 'collectorshop68@gmail.com'
             send_resolved: true
