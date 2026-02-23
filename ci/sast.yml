@@ -6,4 +6,8 @@ sast_phpstan:
     - composer install --no-interaction --no-progress
   script:
     - vendor/bin/phpstan analyse --memory-limit=2G
+  needs:
+    - build_images
+  only:
+    - main
   allow_failure: true
