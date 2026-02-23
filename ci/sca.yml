@@ -11,7 +11,4 @@ sca_composer_audit:
     paths:
       - backend/sca-report.json
     when: always
-  only:
-    - main
-    - merge_requests
   allow_failure: true
