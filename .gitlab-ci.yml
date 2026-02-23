@@ -109,7 +109,6 @@ deploy_monitoring:
     - kubectl config use-context maalsi-p5/cube-3:collector-runner
     - helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
     - helm repo update
-    - sed -i "s/SMTP_PASSWORD_PLACEHOLDER/${ALERTMANAGER_SMTP_PASSWORD}/g" infrastructure/moniteur/alertmanager-values.yaml
     - helm upgrade --install monitoring prometheus-community/kube-prometheus-stack --namespace monitoring --create-namespace -f infrastructure/moniteur/alertmanager-values.yaml
   only:
     - main

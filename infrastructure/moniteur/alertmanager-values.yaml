@@ -1,20 +1,31 @@
+kubeProxy:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+
 alertmanager:
   enabled: true
   config:
     global:
-      smtp_smarthost: 'smtp.gmail.com:587'
-      smtp_from: 'collectorshop68@gmail.com'
-      smtp_auth_username: 'collectorshop68@gmail.com'
-      smtp_auth_password: 'SMTP_PASSWORD_PLACEHOLDER'
-      smtp_require_tls: true
+      slack_api_url: 'https://discord.com/api/webhooks/1475490504681717821/xs3J3Ixj0Kq_Gcb0PXR4kYJrfQ7A7Otrcoi_DZanZkNoI8UqJp_NDqHPLAqRuIF8Mru1/slack'
     route:
       group_by: ['alertname']
-      group_wait: 30s
+      group_wait: 10s
       group_interval: 5m
       repeat_interval: 12h
-      receiver: 'gmail-receiver'
+      receiver: 'discord-receiver'
+      routes: []
     receivers:
-      - name: 'gmail-receiver'
-        email_configs:
-          - to: 'collectorshop68@gmail.com'
-            send_resolved: true
+      - name: 'null'
+      - name: 'discord-receiver'
+        slack_configs:
+          - send_resolved: true
+            title: '🚨 [{{ .Status | toUpper }}] Alerte Kubernetes'
+            text: >-
+              {{ range .Alerts }}
+              **Alerte:** {{ .Labels.alertname }}
+              **Gravité:** {{ .Labels.severity }}
+              **Message:** {{ .Annotations.description }}
+              {{ end }}
