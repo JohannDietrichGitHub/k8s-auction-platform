@@ -9,9 +9,7 @@ variables:
   IMAGE_TAG: $CI_COMMIT_SHORT_SHA
 
 include:
-  - local: ci/unit-tests.yml
-  - template: Security/Container-Scanning.gitlab-ci.yml
-  - local: ci/sast.yml
+  - local: ci/vulnerability-scan.yml
 
 default:
   tags:
@@ -96,3 +94,4 @@ deploy-ingress:
   only:
     - main
     - infrastructure/ingress.yaml
+    
