@@ -1,4 +1,4 @@
-sca_composer_audit:
+sca:
   stage: test
   image: composer:2
   before_script:
