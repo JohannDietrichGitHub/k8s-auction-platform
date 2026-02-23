@@ -1,0 +1,21 @@
+alertmanager:
+  config:
+    global:
+      smtp_smarthost: 'smtp.gmail.com:587'
+      smtp_from: 'collectorshop68@gmail.com'
+      smtp_auth_username: 'collectorshop68@gmail.com'
+      smtp_auth_password: 'SMTP_PASSWORD_PLACEHOLDER'
+      smtp_require_tls: true
+
+    route:
+      group_by: ['alertname']
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 12h
+      receiver: 'email-receiver'
+
+    receivers:
+      - name: 'email-receiver'
+        email_configs:
+          - to: 'collectorshop68@gmail.com' # L'adresse qui reçoit les alertes
+            send_resolved: true
