@@ -1,0 +1,16 @@
+sca_composer_audit:
+  stage: test
+  image: composer:2
+  before_script:
+    - cd backend
+    - composer install --no-interaction --no-progress --no-scripts || true
+  script:
+    - composer audit --format=json > sca-report.json || true
+    - composer audit || true
+  artifacts:
+    paths:
+      - backend/sca-report.json
+    when: always
+  only:
+    - main
+  allow_failure: true
