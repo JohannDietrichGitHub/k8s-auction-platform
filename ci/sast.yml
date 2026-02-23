@@ -8,6 +8,4 @@ sast_phpstan:
     - vendor/bin/phpstan analyse --memory-limit=2G
   needs:
     - build_images
-  only:
-    - main
   allow_failure: true
