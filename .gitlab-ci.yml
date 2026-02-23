@@ -14,6 +14,7 @@ include:
   - local: ci/unit-tests.yml
   - template: Security/Container-Scanning.gitlab-ci.yml
   - local: ci/sast.yml
+  - local: ci/sca.yml
 
 default:
   tags:
@@ -37,6 +38,8 @@ build_images:
     - docker build --cache-from $CI_REGISTRY_IMAGE/frontend:latest -t $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG -t $CI_REGISTRY_IMAGE/frontend:latest ./frontend
     - docker push $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG
     - docker push $CI_REGISTRY_IMAGE/frontend:latest
+  only:
+    - main
 
 .deploy_backend_template: &deploy_backend_template
   stage: deploy
