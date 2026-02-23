@@ -8,6 +8,4 @@ unit_tests:
     - vendor/bin/phpunit
   needs:
     - build_images
-  only:
-    - main
   allow_failure: false
