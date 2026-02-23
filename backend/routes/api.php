@@ -1,19 +1,27 @@
 <?php
 
 use App\Models\User;
+use App\Models\Users;
 use App\Models\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AuthController;
 
 Route::prefix('users')->group(function () {
     Route::get('/', function () {
         return response()->json([
-            'service' => 'User Service',
+            'service' => 'Users Service',
             'pod' => gethostname(),
-            'data' => User::all()
+            'data' => Users::all()
         ]);
     });
+
 });
+
+Route::prefix('auth')->group(function (){
+    Route::post('/login', [AuthController::class, 'login']);
+});
+
 
 // --- SERVICE COLLECTION (Pod backend-collection) ---
 Route::prefix('collections')->group(function () {
