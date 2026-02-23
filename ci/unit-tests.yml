@@ -6,6 +6,4 @@ unit_tests:
     - composer install --no-interaction --no-progress
   script:
     - vendor/bin/phpunit
-  needs:
-    - build_images
   allow_failure: false
