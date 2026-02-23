@@ -9,6 +9,8 @@ variables:
 
 include:
   - local: ci/unit-tests.yml
+  - local: ci/vulnerability-scan.yml
+  - local: ci/sast.yml
 
 default:
   tags:
