@@ -52,6 +52,8 @@ kind: Ingress
 metadata:
   name: grafana-ingress
   namespace: monitoring
+  annotations:
+    traefik.ingress.kubernetes.io/router.priority: "500"
 spec:
   ingressClassName: traefik
   rules:
