@@ -1,5 +1,5 @@
 sca:
-  stage: test
+  stage: build
   image: composer:2
   before_script:
     - cd backend

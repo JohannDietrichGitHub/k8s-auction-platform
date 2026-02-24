@@ -17,6 +17,7 @@ include:
   - local: ci/unit-tests.yml
   - local: ci/integration-tests.yml
   - local: ci/e2e-tests.yml
+  - local: ci/dast.yml
 
 default:
   tags:

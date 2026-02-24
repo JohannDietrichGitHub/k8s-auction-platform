@@ -1,5 +1,5 @@
 unit_tests:
-  stage: test
+  stage: build
   image: $CI_REGISTRY_IMAGE/backend:latest
   before_script:
     - cd backend

@@ -1,0 +1,23 @@
+dast:
+  stage: test
+  image: owasp/zap2docker-stable:latest
+  services:
+    - name: $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG
+      alias: backend-app
+  variables:
+    ZAP_REPORT_PATH: "dast-report.html"
+  before_script:
+    - apt-get update && apt-get install -y curl
+  script:
+    - zap-baseline.py -t http://backend-app:8000 -r $ZAP_REPORT_PATH || true
+  artifacts:
+    paths:
+      - $ZAP_REPORT_PATH
+    when: always
+    reports:
+      sast: dast-report.json
+  needs:
+    - build_images
+  only:
+    - main
+  allow_failure: true
