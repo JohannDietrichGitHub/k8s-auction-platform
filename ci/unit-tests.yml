@@ -5,7 +5,7 @@ unit_tests:
     - cd backend
     - composer install --no-interaction --no-progress
   script:
-    - vendor/bin/phpunit
+    - vendor/bin/phpunit --testsuite Unit
   needs:
     - build_images
   only:
