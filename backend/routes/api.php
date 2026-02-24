@@ -19,25 +19,31 @@ Route::prefix('users')->group(function () {
 
 });
 
-Route::prefix('auth')->group(function (){
-    Route::post('/login', [AuthController::class, 'login']);
-});
-
 //création du JWT
-Route::middleware('jwt.auth')->group(function () {
-    Route::get('/refresh', [UserController::class, 'profile']);
+Route::prefix('users')->group(function (){
+    Route::post('/login', [AuthController::class, 'login']);
+
+    Route::middleware('jwt.auth')->group(function () {
+            Route::get('/profile', [UserController::class, 'profile']);
+            Route::get('/refresh', function() {
+                // Récupère l'utilisateur actuel depuis le token
+                $user = JWTAuth::parseToken()->authenticate();
+
+                // Rafraîchit le token
+                $token = JWTAuth::parseToken()->refresh();
+
+                return response()->json([
+                    'user' => $user,
+                    'access_token' => $token
+                ]);
+            });
+        });
+
+
 });
 
-//refresh du JWT si refresh token valide
-Route::middleware('auth:api')->get('/refresh', function(){
-    $user = JWTAuth::parseToken()->authenticate();
 
-    $token = JWTAuth::parseToken()->refresh();
-    return response()->json([
-        'user' => $user,
-        'access_token' => $token
-    ]);
-});
+
 
 // --- SERVICE COLLECTION (Pod backend-collection) ---
 Route::prefix('collections')->group(function () {
