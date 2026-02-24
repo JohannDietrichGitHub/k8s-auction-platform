@@ -50,7 +50,7 @@ build_images:
     - kubectl config use-context maalsi-p5/cube-3:collector-runner
     - kubectl create secret generic backend-env --namespace ns-collector --from-literal=APP_KEY="${APP_KEY}" --from-literal=DB_DATABASE="${MONGODB_DATABASE}" --from-literal=DB_PASSWORD="${MONGODB_ROOT_PASSWORD}" --from-literal=LOG_CHANNEL=stderr --from-literal=DB_DSN="mongodb://root:${MONGODB_ROOT_PASSWORD}@mongodb-headless.ns-collector.svc.cluster.local:27017/${MONGODB_DATABASE}?replicaSet=rs0&authSource=admin" --dry-run=client -o yaml | kubectl apply -f -
     - helm upgrade --install ${SERVICE_NAME} ./backend/helm --namespace ns-collector --wait --set fullnameOverride=${SERVICE_NAME} --set image.fullName="$CI_REGISTRY_IMAGE/backend:$IMAGE_TAG"
-    - if [ "$SERVICE_NAME" == "backend-user" ]; then kubectl exec deployment/backend-user -n ns-collector -- php artisan migrate --force; fi
+    - if [ "$SERVICE_NAME" == "backend-user" ]; then kubectl exec deployment/backend-user -c api -n ns-collector -- php artisan migrate --force; fi
 
 deploy-backend-user:
   <<: *deploy_backend_template
