@@ -11,10 +11,11 @@ variables:
   CS_DOCKERFILE_PATH: backend/Dockerfile
 
 include:
-  - local: ci/unit-tests.yml
   - template: Security/Container-Scanning.gitlab-ci.yml
   - local: ci/sast.yml
   - local: ci/sca.yml
+  - local: ci/unit-tests.yml
+  - local: ci/integration-tests.yml
 
 default:
   tags:
