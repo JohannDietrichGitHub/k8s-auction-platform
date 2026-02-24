@@ -11,6 +11,10 @@ RUN docker-php-ext-install pdo_mysql gd bcmath zip intl
 COPY ./docker/nginx.conf /etc/nginx/http.d/default.conf
 WORKDIR /var/www/html
 
+# Copie du script d'entrée
+COPY docker-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
 # On installe composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
