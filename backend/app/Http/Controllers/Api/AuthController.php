@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Tymon\JWTAuth\Facades\JWTAuth;
+use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use App\Models\Users;
+use MongoDB\Laravel\Eloquent\Factories\HasFactory;
 
 class AuthController extends Controller
 {
@@ -13,32 +15,21 @@ class AuthController extends Controller
 
 public function login(Request $request)
 {
-    $request->validate([
+    $credentials = $request->validate([
         'email' => 'required|email',
-        'password' => 'required'
+        'password' => 'required',
     ]);
 
-
-
-    $user = Users::where('email', $request->email)->first();
-
-
-    //     return response()->json([
-    //     'user' => 'KIWIIIII',
-    //     'token' => 'wiwi'
-    // ]);
-    if (!$user || !Hash::check($request->password, $user->password)) {
+    if (! $token = JWTAuth::attempt($credentials)) {
         return response()->json([
-            'message' => 'Invalid credentials'
+            'message' => 'Identifiants invalides'
         ], 401);
     }
 
-    // token simple (à adapter)
-    $token = bin2hex(random_bytes(40));
-
     return response()->json([
-        'user' => $user,
-        'token' => $token
+        'access_token' => $token,
+        'token_type' => 'bearer',
+        'expires_in' => JWTAuth::factory()->getTTL() * 60,
     ]);
 }
 }

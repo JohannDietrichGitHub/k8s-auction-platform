@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\User;
-use App\Models\Users;
 use App\Models\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -12,7 +11,7 @@ Route::prefix('users')->group(function () {
         return response()->json([
             'service' => 'Users Service',
             'pod' => gethostname(),
-            'data' => Users::all()
+            'data' => User::all()
         ]);
     });
 
