@@ -12,6 +12,8 @@ spec:
     metadata:
       labels:
         app: collector-frontend
+      annotations:
+        linkerd.io/inject: "enabled"
     spec:
       imagePullSecrets:
         - name: gitlab-regcred

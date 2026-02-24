@@ -1,0 +1,11 @@
+sast:
+  stage: test
+  image: $CI_REGISTRY_IMAGE/backend:latest
+  before_script:
+    - cd backend
+    - composer install --no-interaction --no-progress
+  script:
+    - vendor/bin/phpstan analyse --memory-limit=2G
+  needs:
+    - build_images
+  allow_failure: true

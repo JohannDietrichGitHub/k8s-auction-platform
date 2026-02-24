@@ -25,6 +25,13 @@ spec:
                 name: backend-user
                 port:
                   number: 80
+          - path: /api/articles
+            pathType: Prefix
+            backend:
+              service:
+                name: backend-auction
+                port:
+                  number: 80
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -44,5 +51,26 @@ spec:
             backend:
               service:
                 name: collector-frontend
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: grafana-ingress
+  namespace: monitoring
+  annotations:
+    traefik.ingress.kubernetes.io/router.priority: "500"
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: grafana.151.80.61.101.nip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: monitoring-grafana
                 port:
                   number: 80
