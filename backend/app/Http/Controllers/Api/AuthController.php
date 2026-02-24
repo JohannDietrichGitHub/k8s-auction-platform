@@ -40,26 +40,48 @@ public function login(Request $request)
     public function register(Request $request)
     {
         // Validation des champs
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email',
-            'password' => 'required|string|min:6|confirmed', // password_confirmation attendu
-        ]);
+        $validated = $request->validate([
+        'name' => [
+            'required',
+            'string',
+            'min:4',
+            'max:255',
+        ],
+        'email' => [
+            'required',
+            'string',
+            'email',
+            'max:255',
+            'unique:users,email',
+        ],
+        'password' => [
+            'required',
+            'string',
+            'min:8',
+            'confirmed', // attend password_confirmation
+            'regex:/[A-Z]/', // au moins 1 majuscule
+            'regex:/[!@#$%^&*(),.?":{}|<>_\-\\\\[\]\/+=]/' // au moins 1 caractère spécial
+        ],
+    ], [
+        // Messages personnalisés
+        'name.min' => "Le nom d'utilisateur doit contenir au moins 4 caractères.",
+        'password.min' => "Le mot de passe doit contenir au moins 8 caractères.",
+        'password.regex' => "Le mot de passe doit contenir au moins une majuscule et un caractère spécial.",
+        'password.confirmed' => "Les mots de passe ne correspondent pas.",
+    ]);
 
-        // Création de l'utilisateur
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
+    $user = User::create([
+        'name' => $validated['name'],
+        'email' => $validated['email'],
+        'password' => Hash::make($validated['password']),
+    ]);
 
-        // Création du token JWT
-        $token = JWTAuth::fromUser($user);
+    $token = JWTAuth::fromUser($user);
 
-        return response()->json([
-            'user' => $user,
-            'access_token' => $token,
-            'token_type' => 'bearer',
-        ], 201);
+    return response()->json([
+        'user' => $user,
+        'access_token' => $token,
+        'token_type' => 'bearer',
+    ], 201);
     }
 }
