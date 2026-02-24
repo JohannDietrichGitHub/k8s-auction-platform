@@ -65,6 +65,13 @@ deploy-backend-collection:
   only:
     - main
 
+deploy-backend-auction:
+  <<: *deploy_backend_template
+  variables:
+    SERVICE_NAME: "backend-auction"
+  only:
+    - main
+
 deploy-frontend:
   stage: deploy
   image:

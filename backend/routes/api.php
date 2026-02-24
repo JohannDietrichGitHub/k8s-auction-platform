@@ -2,12 +2,15 @@
 
 use App\Models\User;
 use App\Models\Collection;
+use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\BidController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\UserController;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
+// --- SERVICE USER (Pod backend-user) ---
 Route::prefix('users')->group(function () {
     Route::get('/', function () {
         return response()->json([
@@ -41,8 +44,6 @@ Route::middleware('auth:api')->get('/refresh', function(){
 
 // --- SERVICE COLLECTION (Pod backend-collection) ---
 Route::prefix('collections')->group(function () {
-
-    // Lire toutes les collections (ancien db-read)
     Route::get('/', function () {
         return response()->json([
             'service' => 'Collection Service',
@@ -51,7 +52,6 @@ Route::prefix('collections')->group(function () {
         ]);
     });
 
-    // Écrire une donnée de test (ancien db-write version Collection)
     Route::get('/test-write', function () {
         $data = Collection::create([
             'name' => 'Collection Test ' . now()->toDateTimeString(),
@@ -64,4 +64,13 @@ Route::prefix('collections')->group(function () {
             'data' => $data
         ]);
     });
+});
+
+// --- SERVICE ENCHÈRES ---
+Route::prefix('articles')->group(function () {
+    Route::get('/', [ArticleController::class, 'index']);
+    Route::get('/{id}', [ArticleController::class, 'show']);
+    Route::post('/', [ArticleController::class, 'store']);
+    Route::get('/{articleId}/bids', [BidController::class, 'index']);
+    Route::post('/{articleId}/bids', [BidController::class, 'store']);
 });
