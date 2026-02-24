@@ -8,6 +8,4 @@ e2e_tests:
     - vendor/bin/phpunit --testsuite e2e
   needs:
     - build_images
-  only:
-    - main
   allow_failure: true

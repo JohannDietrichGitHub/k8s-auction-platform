@@ -11,6 +11,4 @@ sca:
     paths:
       - backend/sca-report.json
     when: always
-  only:
-    - main
   allow_failure: true
