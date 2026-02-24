@@ -85,7 +85,7 @@ deploy-infrastructure:
     - kubectl config use-context maalsi-p5/cube-3:collector-runner
     - helm repo add bitnami https://charts.bitnami.com/bitnami
     - helm repo update
-    - helm upgrade --install mongodb bitnami/mongodb --namespace ns-collector --set architecture="replicaset" --set replicaCount=3 --set auth.rootPassword="${MONGODB_ROOT_PASSWORD}" --set auth.databases[0]="${MONGODB_DATABASE}" --set auth.usernames[0]="admin" --set auth.passwords[0]="${MONGODB_ROOT_PASSWORD}" --set persistence.size=5Gi --set podAnnotations."linkerd\.io/inject"="enabled" --set podAnnotations."config\.linkerd\.io/opaque-ports"="27017"
+    - helm upgrade --install mongodb bitnami/mongodb --namespace ns-collector --set architecture="replicaset" --set replicaCount=3 --set auth.rootPassword="${MONGODB_ROOT_PASSWORD}" --set auth.databases[0]="${MONGODB_DATABASE}" --set auth.usernames[0]="admin" --set auth.passwords[0]="${MONGODB_ROOT_PASSWORD}" --set persistence.size=5Gi --set podAnnotations."linkerd\.io/inject"="enabled" --set podAnnotations."config\.linkerd\.io/skip-inbound-ports"="27017" --set podAnnotations."config\.linkerd\.io/skip-outbound-ports"="27017"
   only:
     - main
 
