@@ -1,21 +1,38 @@
 
 
 <template>
-
+  <h1>Mon App Collector</h1>
   <div id="app">
     <!-- Si l'utilisateur est connecté, on montre le contenu principal -->
     <div v-if="isAuthenticated">
       <h1>Bienvenue, {{ user?.name }}</h1>
       <button @click="logout">Se déconnecter</button>
+      <MongoTest />
     </div>
 
-    <!-- Sinon, on montre le composant login -->
-    <Login v-else @login-success="onLoginSuccess"/>
+    <!-- NON CONNECTÉ -->
+    <div v-else>
+      <Login
+        v-if="!showRegister"
+        @login-success="onLoginSuccess"
+      />
+
+      <Register
+        v-else
+        @login-success="onLoginSuccess"
+      />
+
+      <p style="margin-top: 1rem">
+        <a href="#" @click.prevent="showRegister = !showRegister">
+          {{ showRegister ? 'Déjà un compte ? Se connecter' : 'Créer un compte' }}
+        </a>
+      </p>
+    </div>
   </div>
 
   <main>
-    <h1>Mon App Collector</h1>
-    <MongoTest />
+    
+    
   </main>
 
 </template>
@@ -25,6 +42,7 @@
 import { ref, onMounted } from 'vue';
 import axios from 'axios';
 import Login from '@/components/Login.vue';
+import Register from '@/components/Register.vue';
 import MongoTest from '@/components/MongoTest.vue';
 
 // Typage de l'utilisateur
@@ -35,6 +53,7 @@ interface User {
 
 // Réactifs
 const isAuthenticated = ref(false);
+const showRegister = ref(false)
 const user = ref<User | null>(null);
 
 // Vérifie si le JWT est valide en appelant /profile

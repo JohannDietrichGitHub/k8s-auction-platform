@@ -5,6 +5,7 @@ use App\Models\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\RegisterController;
 use App\Http\Controllers\Api\UserController;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
@@ -39,6 +40,8 @@ Route::prefix('users')->group(function (){
             });
         });
 
+    Route::post('/register', [AuthController::class, 'register']);
+    
 
 });
 
