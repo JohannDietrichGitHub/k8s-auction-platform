@@ -16,7 +16,7 @@ spec:
         app: {{ .Values.fullnameOverride }}
       annotations:
         linkerd.io/inject: "enabled"
-        config.linkerd.io/opaque-ports: "27017"
+        config.linkerd.io/skip-outbound-ports: "27017"
     spec:
       imagePullSecrets:
         - name: gitlab-regcred
