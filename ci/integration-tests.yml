@@ -8,6 +8,4 @@ integration_tests:
     - vendor/bin/phpunit --testsuite Integration
   needs:
     - build_images
-  only:
-    - main
   allow_failure: true
