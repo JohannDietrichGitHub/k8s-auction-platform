@@ -8,6 +8,4 @@ unit_tests:
     - vendor/bin/phpunit --testsuite Unit
   needs:
     - build_images
-  only:
-    - main
   allow_failure: true
