@@ -1,5 +1,42 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { ref, onMounted } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
+import axios from 'axios'
+
+const router = useRouter()
+const isLoggedIn = ref(false)
+const user = ref<any>(null)
+
+const checkAuth = async () => {
+  const token = localStorage.getItem('access_token')
+  if (!token) {
+    isLoggedIn.value = false
+    return
+  }
+
+  try {
+    const res = await axios.get('http://localhost/api/users/profile', {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+    user.value = res.data.user
+    isLoggedIn.value = true
+  } catch (err) {
+    // Token invalide, on le supprime
+    localStorage.removeItem('access_token')
+    localStorage.removeItem('user')
+    isLoggedIn.value = false
+  }
+}
+
+const logout = () => {
+  localStorage.removeItem('access_token')
+  localStorage.removeItem('user')
+  isLoggedIn.value = false
+  user.value = null
+  router.push('/')
+}
+
+onMounted(checkAuth)
 </script>
 
 <template>
@@ -28,6 +65,35 @@ import { RouterLink } from 'vue-router'
           >
             Vendre un article
           </RouterLink>
+
+          <!-- Si pas connecté -->
+          <template v-if="!isLoggedIn">
+            <RouterLink
+              to="/login"
+              class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+            >
+              Connexion
+            </RouterLink>
+            <RouterLink
+              to="/register"
+              class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+            >
+              Inscription
+            </RouterLink>
+          </template>
+
+          <!-- Si connecté -->
+          <template v-else>
+            <div class="flex items-center gap-3">
+              <span class="text-sm text-gray-600">{{ user?.name }}</span>
+              <button
+                @click="logout"
+                class="text-gray-600 hover:text-red-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+              >
+                Déconnexion
+              </button>
+            </div>
+          </template>
         </div>
       </div>
     </div>
