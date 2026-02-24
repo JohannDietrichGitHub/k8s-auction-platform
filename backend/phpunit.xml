@@ -12,6 +12,10 @@
         <testsuite name="Integration">
             <directory>tests/Integration</directory>
         </testsuite>
+
+        <testsuite name="e2e">
+            <directory>tests/e2e</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>
