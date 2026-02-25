@@ -1,33 +1,64 @@
 ---
-# 1. LES POUVOIRS : On crée le Rôle "Déployeur" (Uniquement dans ns-collector)
+# 1. LE ROLE DE DEPLOYEUR (On le transforme en ClusterRole pour pouvoir le réutiliser partout)
 apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
+kind: ClusterRole
 metadata:
-  name: deployer-role
-  namespace: ns-collector
+  name: gitlab-deployer-cluster-role
 rules:
-  - apiGroups: ["", "apps", "networking.k8s.io", "batch", "extensions", "rbac.authorization.k8s.io"]
+  - apiGroups: ["", "apps", "networking.k8s.io", "batch", "extensions", "rbac.authorization.k8s.io", "monitoring.coreos.com"]
     resources: ["*"]
     verbs: ["*"]
 
 ---
-# 2. L'AFFECTATION : On relie le rôle à ton Agent GitLab existant
+# 2. ACCÈS SUR NS-COLLECTOR (Apps, MongoDB, Ingress)
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: gitlab-agent-binding
+  name: gitlab-agent-binding-collector
   namespace: ns-collector
 subjects:
   - kind: ServiceAccount
     name: collector-runner-gitlab-agent
     namespace: gitlab-agent-collector-runner
 roleRef:
-  kind: Role
-  name: deployer-role
+  kind: ClusterRole
+  name: gitlab-deployer-cluster-role
   apiGroup: rbac.authorization.k8s.io
 
 ---
-# 3. BONUS HUMAIN : Le rôle Lecture Seule pour les devs
+# 3. ACCÈS SUR MONITORING (Prometheus, Grafana)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: gitlab-agent-binding-monitoring
+  namespace: monitoring
+subjects:
+  - kind: ServiceAccount
+    name: collector-runner-gitlab-agent
+    namespace: gitlab-agent-collector-runner
+roleRef:
+  kind: ClusterRole
+  name: gitlab-deployer-cluster-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# 4. ACCÈS SUR KUBE-SYSTEM (Pour l'Ingress/Traefik si besoin)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: gitlab-agent-binding-system
+  namespace: kube-system
+subjects:
+  - kind: ServiceAccount
+    name: collector-runner-gitlab-agent
+    namespace: gitlab-agent-collector-runner
+roleRef:
+  kind: ClusterRole
+  name: gitlab-deployer-cluster-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# 5. LE RÔLE LECTURE SEULE (Inchangé)
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
