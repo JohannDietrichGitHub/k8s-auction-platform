@@ -15,5 +15,13 @@ fi
 # Droits d'accès
 chown -R www-data:www-data storage bootstrap/cache
 
+# Exécuter les migrations
+echo "Exécution des migrations..."
+php artisan migrate --force
+
+# Exécuter le seeding
+echo "Seeding de la base de données..."
+php artisan db:seed --force
+
 # Lancer la commande initiale (nginx && php-fpm)
 exec "$@"

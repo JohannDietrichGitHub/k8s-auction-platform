@@ -15,6 +15,7 @@ spec:
       annotations:
         linkerd.io/inject: "enabled"
     spec:
+      automountServiceAccountToken: false
       imagePullSecrets:
         - name: gitlab-regcred
       containers:

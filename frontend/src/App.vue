@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import MongoTest from '@/components/MongoTest.vue'
+import NavBar from '@/components/NavBar.vue'
 </script>
 
 <template>
-  <main>
-    <h1>Mon App Collector</h1>
-    <MongoTest />
-  </main>
+  <div class="min-h-screen bg-gray-50">
+    <NavBar />
+    <RouterView />
+  </div>
 </template>
 
 <style scoped></style>

@@ -1,0 +1,39 @@
+---
+# 1. LES POUVOIRS : On crée le Rôle "Déployeur" (Uniquement dans ns-collector)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: deployer-role
+  namespace: ns-collector
+rules:
+  - apiGroups: ["", "apps", "networking.k8s.io", "batch", "extensions", "rbac.authorization.k8s.io"]
+    resources: ["*"]
+    verbs: ["*"]
+
+---
+# 2. L'AFFECTATION : On relie le rôle à ton Agent GitLab existant
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: gitlab-agent-binding
+  namespace: ns-collector
+subjects:
+  - kind: ServiceAccount
+    name: collector-runner-gitlab-agent
+    namespace: gitlab-agent-collector-runner
+roleRef:
+  kind: Role
+  name: deployer-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# 3. BONUS HUMAIN : Le rôle Lecture Seule pour les devs
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: readonly-role
+  namespace: ns-collector
+rules:
+  - apiGroups: ["", "apps"]
+    resources: ["pods", "deployments", "services", "pods/log"]
+    verbs: ["get", "list", "watch"]
