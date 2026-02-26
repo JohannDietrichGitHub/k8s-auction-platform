@@ -2,6 +2,10 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { getArticle, getArticleBids, placeBid, CATEGORIES, CONDITIONS, type Article, type Bid } from '@/services/api'
+import { useAuth } from '../stores/auth'
+
+const isLoggedIn = useAuth().isLoggedIn
+
 
 const route = useRoute()
 const article = ref<Article | null>(null)
@@ -234,12 +238,21 @@ onMounted(fetchData)
               </div>
               <button
                 type="submit"
-                :disabled="bidLoading"
-                class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-semibold py-2.5 px-4 rounded-lg text-sm transition-colors"
+                :disabled="bidLoading || !isLoggedIn"
+                class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-semibold py-2.5 px-4 rounded-lg text-sm transition-colors"
               >
                 <span v-if="bidLoading">Placement en cours...</span>
+                <span v-else-if="!isLoggedIn">Connectez-vous pour enchérir</span>
                 <span v-else>Enchérir {{ formatPrice(bidAmount) }}</span>
               </button>
+              
+              <RouterLink
+                v-if="!isLoggedIn"
+                to="/login"
+                class="block text-center text-sm text-indigo-600 hover:underline mt-2"
+              >
+                Se connecter
+              </RouterLink>
             </form>
           </div>
 

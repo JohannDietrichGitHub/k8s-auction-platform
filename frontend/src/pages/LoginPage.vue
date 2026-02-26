@@ -58,10 +58,13 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter, RouterLink } from 'vue-router'
-import { postLogin } from '../services/api'
+import { useRouter, useRoute, RouterLink } from 'vue-router'
+import { postLogin, getProfile } from '../services/api'
+import { useAuth } from '../stores/auth'
 
 const router = useRouter()
+const route = useRoute()
+const { setLoggedIn } = useAuth()
 
 // Variables réactives
 const email = ref('')
@@ -82,14 +85,19 @@ async function login() {
 
   try {
     await postLogin(email.value, password.value)
+    
+    // Récupérer les infos utilisateur et mettre à jour le store
+    const profileRes = await getProfile()
+    setLoggedIn(profileRes.user)
 
     // Vider les champs et rediriger
     email.value = ''
     password.value = ''
     errorMessage.value = ''
     
-    // Rediriger vers la page d'accueil
-    router.push('/')
+    // Rediriger vers la page demandée ou l'accueil
+    const redirect = route.query.redirect as string || '/'
+    router.push(redirect)
   } catch (err: any) {
     errorMessage.value = err.response?.data?.message || 'Erreur de connexion'
   } finally {
