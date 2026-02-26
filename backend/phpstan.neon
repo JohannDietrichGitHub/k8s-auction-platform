@@ -8,15 +8,9 @@ parameters:
     - config
     - database
     - routes
-    - tests
   excludePaths:
     - tests
     - vendor
-  # Configuration pour tymon/jwt-auth
-  autoload:
-    files:
-      - bootstrap/app.php
-  checkGenericClassInNonGenericObjectType: false
   ignoreErrors:
     # Ignore les erreurs de Facade JWTAuth (classe dynamique)
     - '#Call to (an )?undefined (static )?method Tymon\\JWTAuth\\Facades\\JWTAuth::#'
