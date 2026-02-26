@@ -12,7 +12,9 @@ class UserController extends Controller
         public function profile()
     {
         try {
-            $user = JWTAuth::parseToken()->authenticate();
+            /** @var \Tymon\JWTAuth\JWTManager $jwt */
+            $jwt = JWTAuth::getFacadeRoot();
+            $user = $jwt->parseToken()->authenticate();
 
             if (! $user) {
                 return response()->json(['message' => 'Utilisateur non trouvé'], 404);

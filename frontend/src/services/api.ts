@@ -6,12 +6,44 @@ const api = axios.create({
     'Content-Type': 'application/json',
     Accept: 'application/json',
   },
+  withCredentials: true, // Envoie les cookies automatiquement
 })
+
+let isRefreshing = false
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    console.error('API Error:', error.message, error.response?.status, error.response?.data)
+  async (error) => {
+    const originalRequest = error.config
+
+    // Routes à exclure du refresh automatique
+    const excludedPaths = ['/users/login', '/users/register', '/users/refresh']
+    const isExcludedPath = excludedPaths.some(path => originalRequest.url?.includes(path))
+
+    // Si erreur 401 ET ce n'est pas une route exclue ET ce n'est pas déjà une tentative de refresh
+    if (error.response?.status === 401 && !isExcludedPath && !originalRequest._retry) {
+      // Éviter les appels multiples au refresh
+      if (isRefreshing) {
+        return Promise.reject(error)
+      }
+
+      originalRequest._retry = true
+      isRefreshing = true
+
+      try {
+        // Tenter le refresh
+        await api.post('/users/refresh')
+        isRefreshing = false
+        // Rejouer la requête originale
+        return api(originalRequest)
+      } catch (refreshError) {
+        isRefreshing = false
+        // Si le refresh échoue, rejeter
+        return Promise.reject(refreshError)
+      }
+    }
+
+    console.error('API Error:', error.message)
     return Promise.reject(error)
   },
 )
@@ -78,6 +110,37 @@ export const getArticleBids = async (articleId: string) => {
 
 export const placeBid = async (articleId: string, payload: CreateBidPayload) => {
   const res = await api.post(`/articles/${articleId}/bids`, payload)
+  return res.data
+}
+
+export const postLogin = async (email: string, password: string) => {
+  const res = await api.post('/users/login', { email, password })
+  // Token stocké automatiquement dans un cookie HttpOnly par le backend
+  return res.data
+}
+
+export const postRegister = async (name: string, email: string, password: string, passwordConfirmation: string) => {
+  const res = await api.post('/users/register', { 
+    name, 
+    email, 
+    password, 
+    password_confirmation: passwordConfirmation 
+  })
+  return res.data
+}
+
+export const getProfile = async () => {
+  const res = await api.get('/users/profile')
+  return res.data
+}
+
+export const postLogout = async () => {
+  const res = await api.get('/users/logout')
+  return res.data
+}
+
+export const getRefreshToken = async () => {
+  const res = await api.post('/users/refresh')
   return res.data
 }
 

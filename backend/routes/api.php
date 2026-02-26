@@ -7,6 +7,7 @@ use App\Http\Controllers\BidController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\RegisterController;
 use App\Http\Controllers\Api\UserController;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
@@ -22,25 +23,37 @@ Route::prefix('users')->group(function () {
 
 });
 
-Route::prefix('auth')->group(function (){
-    Route::post('/login', [AuthController::class, 'login']);
-});
-
 //création du JWT
-Route::middleware('jwt.auth')->group(function () {
-    Route::get('/refresh', [UserController::class, 'profile']);
+Route::prefix('users')->group(function (){
+    Route::post('/login', [AuthController::class, 'login']);
+
+    Route::middleware('jwt.auth')->group(function () {
+            Route::get('/profile', [UserController::class, 'profile']);
+            Route::post('/refresh', function() {
+                /** @var \Tymon\JWTAuth\JWTManager $jwt */
+                $jwt = JWTAuth::getFacadeRoot();
+                
+                // Récupère l'utilisateur actuel depuis le token
+                $user = $jwt->parseToken()->authenticate();
+
+                // Rafraîchit le token
+                $token = $jwt->parseToken()->refresh();
+
+                return response()->json([
+                    'user' => $user,
+                    'access_token' => $token
+                ]);
+            });
+        });
+
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::get('/logout', [AuthController::class, 'logout']);
+    
+
 });
 
-//refresh du JWT si refresh token valide
-Route::middleware('auth:api')->get('/refresh', function(){
-    $user = JWTAuth::parseToken()->authenticate();
 
-    $token = JWTAuth::parseToken()->refresh();
-    return response()->json([
-        'user' => $user,
-        'access_token' => $token
-    ]);
-});
+
 
 // --- SERVICE COLLECTION (Pod backend-collection) ---
 Route::prefix('collections')->group(function () {
