@@ -30,11 +30,14 @@ Route::prefix('users')->group(function (){
     Route::middleware('jwt.auth')->group(function () {
             Route::get('/profile', [UserController::class, 'profile']);
             Route::post('/refresh', function() {
+                /** @var \Tymon\JWTAuth\JWTManager $jwt */
+                $jwt = JWTAuth::getFacadeRoot();
+                
                 // Récupère l'utilisateur actuel depuis le token
-                $user = JWTAuth::parseToken()->authenticate();
+                $user = $jwt->parseToken()->authenticate();
 
                 // Rafraîchit le token
-                $token = JWTAuth::parseToken()->refresh();
+                $token = $jwt->parseToken()->refresh();
 
                 return response()->json([
                     'user' => $user,

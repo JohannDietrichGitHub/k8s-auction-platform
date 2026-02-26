@@ -21,7 +21,10 @@ public function login(Request $request)
         'password' => 'required',
     ]);
 
-    if (! $token = JWTAuth::attempt($credentials)) {
+    /** @var \Tymon\JWTAuth\JWTManager $jwt */
+    $jwt = JWTAuth::getFacadeRoot();
+    
+    if (! $token = $jwt->attempt($credentials)) {
         return response()->json([
             'message' => 'Identifiants invalides'
         ], 401);
@@ -90,7 +93,9 @@ public function login(Request $request)
     ]);
 
     // Générer le token JWT pour le nouvel utilisateur
-    $token = JWTAuth::fromUser($user);
+    /** @var \Tymon\JWTAuth\JWTManager $jwt */
+    $jwt = JWTAuth::getFacadeRoot();
+    $token = $jwt->fromUser($user);
     $refresh_token = Str::random(64);
 
     // Retourner les cookies comme pour le login (auto-connexion)
