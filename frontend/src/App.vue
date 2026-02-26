@@ -7,6 +7,7 @@ import NavBar from '@/components/NavBar.vue'
     <NavBar />
     <RouterView />
   </div>
+
 </template>
 
-<style scoped></style>
+
