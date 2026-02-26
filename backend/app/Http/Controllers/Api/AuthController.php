@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use App\Models\User;
+use App\Models\RefreshToken;
 use Illuminate\Support\Facades\Hash;
 use MongoDB\Laravel\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Str;
@@ -13,6 +14,9 @@ use Illuminate\Http\JsonResponse;
 
 class AuthController extends Controller
 {
+    private const REFRESH_TOKEN_EXPIRY_DAYS = 7;
+    private const AUTH_TOKEN_EXPIRY_MINUTES = 15;
+
     /**
      * Crée un cookie sécurisé avec les bonnes options
      */
@@ -53,6 +57,40 @@ class AuthController extends Controller
         );
     }
 
+    /**
+     * Génère et stocke un nouveau refresh token pour l'utilisateur
+     */
+    private function createRefreshToken(User $user, Request $request): string
+    {
+        $refreshToken = Str::random(64);
+        
+        RefreshToken::create([
+            'user_id' => $user->_id,
+            'token_hash' => hash('sha256', $refreshToken),
+            'expires_at' => now()->addDays(self::REFRESH_TOKEN_EXPIRY_DAYS),
+            'user_agent' => $request->userAgent(),
+            'ip_address' => $request->ip(),
+        ]);
+
+        return $refreshToken;
+    }
+
+    /**
+     * Valide un refresh token et retourne le token stocké
+     */
+    private function validateRefreshToken(string $token): ?RefreshToken
+    {
+        $tokenHash = hash('sha256', $token);
+        
+        $refreshToken = RefreshToken::where('token_hash', $tokenHash)->first();
+        
+        if (!$refreshToken || $refreshToken->isExpired()) {
+            return null;
+        }
+
+        return $refreshToken;
+    }
+
 
 public function login(Request $request)
 {
@@ -61,20 +99,23 @@ public function login(Request $request)
         'password' => 'required',
     ]);
 
-    /** @var \Tymon\JWTAuth\JWTManager $jwt */
-    $jwt = JWTAuth::getFacadeRoot();
-    
-    if (! $token = $jwt->attempt($credentials)) {
+    /** @phpstan-ignore-next-line */
+    if (! $token = JWTAuth::attempt($credentials)) {
         return response()->json([
             'message' => 'Identifiants invalides'
         ], 401);
     }
 
-    $refresh_token = Str::random(64);
+    // Récupérer l'utilisateur connecté
+    /** @phpstan-ignore-next-line */
+    $user = JWTAuth::user();
+
+    // Générer et stocker le refresh token
+    $refreshToken = $this->createRefreshToken($user, $request);
 
     return response()->json(['message' => 'Connecté'])
-        ->withCookie($this->createSecureCookie('auth_token', $token, 15))
-        ->withCookie($this->createSecureCookie('refresh_token', $refresh_token, 60 * 24 * 7));
+        ->withCookie($this->createSecureCookie('auth_token', $token, self::AUTH_TOKEN_EXPIRY_MINUTES))
+        ->withCookie($this->createSecureCookie('refresh_token', $refreshToken, 60 * 24 * self::REFRESH_TOKEN_EXPIRY_DAYS));
 }
 
     public function register(Request $request)
@@ -117,23 +158,76 @@ public function login(Request $request)
     ]);
 
     // Générer le token JWT pour le nouvel utilisateur
-    /** @var \Tymon\JWTAuth\JWTManager $jwt */
-    $jwt = JWTAuth::getFacadeRoot();
-    $token = $jwt->fromUser($user);
-    $refresh_token = Str::random(64);
+    /** @phpstan-ignore-next-line */
+    $token = JWTAuth::fromUser($user);
+    
+    // Générer et stocker le refresh token
+    $refreshToken = $this->createRefreshToken($user, $request);
 
     // Retourner les cookies comme pour le login (auto-connexion)
     return response()->json([
         'message' => 'Compte créé avec succès',
         'user' => $user
     ], 201)
-        ->withCookie($this->createSecureCookie('auth_token', $token, 15))
-        ->withCookie($this->createSecureCookie('refresh_token', $refresh_token, 60 * 24 * 7));
+        ->withCookie($this->createSecureCookie('auth_token', $token, self::AUTH_TOKEN_EXPIRY_MINUTES))
+        ->withCookie($this->createSecureCookie('refresh_token', $refreshToken, 60 * 24 * self::REFRESH_TOKEN_EXPIRY_DAYS));
+    }
+
+
+    /**
+     * Rafraîchit le token JWT en utilisant le refresh token
+     */
+    public function refresh(Request $request)
+    {
+        $refreshTokenValue = $request->cookie('refresh_token');
+
+        if (!$refreshTokenValue) {
+            return response()->json(['message' => 'Refresh token manquant'], 401);
+        }
+
+        // Valider le refresh token
+        $storedToken = $this->validateRefreshToken($refreshTokenValue);
+
+        if (!$storedToken) {
+            return response()->json(['message' => 'Refresh token invalide ou expiré'], 401);
+        }
+
+        // Récupérer l'utilisateur
+        $user = User::find($storedToken->user_id);
+
+        if (!$user) {
+            return response()->json(['message' => 'Utilisateur non trouvé'], 401);
+        }
+
+        // ROTATION : Supprimer l'ancien refresh token
+        $storedToken->delete();
+
+        // Générer un nouveau JWT
+        /** @phpstan-ignore-next-line */
+        $newJwtToken = JWTAuth::fromUser($user);
+
+        // Générer un nouveau refresh token (rotation)
+        $newRefreshToken = $this->createRefreshToken($user, $request);
+
+        return response()->json([
+            'message' => 'Token rafraîchi',
+            'user' => $user
+        ])
+            ->withCookie($this->createSecureCookie('auth_token', $newJwtToken, self::AUTH_TOKEN_EXPIRY_MINUTES))
+            ->withCookie($this->createSecureCookie('refresh_token', $newRefreshToken, 60 * 24 * self::REFRESH_TOKEN_EXPIRY_DAYS));
     }
 
 
     public function logout(Request $request)
     {
+        // Supprimer le refresh token de la base si présent
+        $refreshTokenValue = $request->cookie('refresh_token');
+        
+        if ($refreshTokenValue) {
+            $tokenHash = hash('sha256', $refreshTokenValue);
+            RefreshToken::where('token_hash', $tokenHash)->delete();
+        }
+
         return response()->json(['message' => 'Déconnecté'])
             ->withCookie($this->createExpiredCookie('auth_token'))
             ->withCookie($this->createExpiredCookie('refresh_token'));
