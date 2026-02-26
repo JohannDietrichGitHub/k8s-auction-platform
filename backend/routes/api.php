@@ -9,24 +9,13 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\UserController;
 
 // --- SERVICE USER (Pod backend-user) ---
-Route::prefix('users')->group(function () {
-    Route::get('/', function () {
-        return response()->json([
-            'service' => 'Users Service',
-            'pod' => gethostname(),
-            'data' => User::all()
-        ]);
-    });
-
-});
-
 //création du JWT
 Route::prefix('users')->group(function (){
     // Routes publiques avec rate limiting
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
     Route::post('/refresh', [AuthController::class, 'refresh'])->middleware('throttle:refresh');
-    Route::get('/logout', [AuthController::class, 'logout']);
+    Route::post('/logout', [AuthController::class, 'logout']);
 
     // Routes protégées (requiert JWT valide)
     Route::middleware('jwt.auth')->group(function () {

@@ -140,7 +140,7 @@ export const getProfile = async () => {
 }
 
 export const postLogout = async () => {
-  const res = await api.get('/users/logout')
+  const res = await api.post('/users/logout')
   return res.data
 }
 
