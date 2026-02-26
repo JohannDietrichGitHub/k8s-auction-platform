@@ -52,9 +52,14 @@ Route::prefix('collections')->group(function () {
 
 // --- SERVICE ENCHÈRES ---
 Route::prefix('articles')->group(function () {
+    // Routes publiques (consultation)
     Route::get('/', [ArticleController::class, 'index']);
     Route::get('/{id}', [ArticleController::class, 'show']);
-    Route::post('/', [ArticleController::class, 'store']);
     Route::get('/{articleId}/bids', [BidController::class, 'index']);
-    Route::post('/{articleId}/bids', [BidController::class, 'store']);
+    
+    // Routes protégées (création - requiert authentification)
+    Route::middleware('jwt.auth')->group(function () {
+        Route::post('/', [ArticleController::class, 'store']);
+        Route::post('/{articleId}/bids', [BidController::class, 'store']);
+    });
 });
