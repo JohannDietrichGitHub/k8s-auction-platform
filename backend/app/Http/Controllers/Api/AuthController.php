@@ -89,13 +89,33 @@ public function login(Request $request)
         'password' => Hash::make($validated['password']),
     ]);
 
+    // Générer le token JWT pour le nouvel utilisateur
     $token = JWTAuth::fromUser($user);
+    $refresh_token = Str::random(64);
 
+    // Retourner les cookies comme pour le login (auto-connexion)
     return response()->json([
-        'user' => $user,
-        'access_token' => $token,
-        'token_type' => 'bearer',
-    ], 201);
+        'message' => 'Compte créé avec succès',
+        'user' => $user
+    ], 201)
+        ->cookie(
+            'auth_token',
+            $token,
+            15, // 15 minutes (accès court terme)
+            '/',
+            null,
+            true,  // HttpOnly
+            true   // Secure (HTTPS only)
+        )
+        ->cookie(
+            'refresh_token',
+            $refresh_token,
+            60 * 24 * 7, // 7 jours (en minutes)
+            '/',
+            null,
+            true,  // HttpOnly
+            true   // Secure (HTTPS only)
+        );
     }
 
 

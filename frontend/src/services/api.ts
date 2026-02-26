@@ -119,6 +119,16 @@ export const postLogin = async (email: string, password: string) => {
   return res.data
 }
 
+export const postRegister = async (name: string, email: string, password: string, passwordConfirmation: string) => {
+  const res = await api.post('/users/register', { 
+    name, 
+    email, 
+    password, 
+    password_confirmation: passwordConfirmation 
+  })
+  return res.data
+}
+
 export const getProfile = async () => {
   const res = await api.get('/users/profile')
   return res.data

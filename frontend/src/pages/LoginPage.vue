@@ -50,7 +50,7 @@
 
       <!-- Footer -->
       <p class="text-center text-xs text-gray-500 mt-6">
-        Pas encore de compte ? <span class="text-indigo-600 font-medium cursor-pointer hover:underline">Créer un compte</span>
+        Pas encore de compte ? <RouterLink to="/register" class="text-indigo-600 font-medium hover:underline">Créer un compte</RouterLink>
       </p>
     </div>
   </div>
@@ -58,7 +58,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, RouterLink } from 'vue-router'
 import { postLogin } from '../services/api'
 
 const router = useRouter()
