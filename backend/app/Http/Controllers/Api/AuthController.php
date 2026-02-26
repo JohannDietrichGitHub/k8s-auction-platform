@@ -9,9 +9,49 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use MongoDB\Laravel\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Str;
+use Illuminate\Http\JsonResponse;
 
 class AuthController extends Controller
 {
+    /**
+     * Crée un cookie sécurisé avec les bonnes options
+     */
+    private function createSecureCookie(string $name, string $value, int $minutes): \Symfony\Component\HttpFoundation\Cookie
+    {
+        $isProduction = app()->environment('production');
+        
+        return cookie(
+            $name,
+            $value,
+            $minutes,
+            '/',
+            null,
+            $isProduction,  // Secure: true uniquement en production (HTTPS)
+            true,           // HttpOnly: toujours true
+            false,          // Raw
+            'Strict'        // SameSite: protection CSRF
+        );
+    }
+
+    /**
+     * Crée un cookie expiré (pour logout)
+     */
+    private function createExpiredCookie(string $name): \Symfony\Component\HttpFoundation\Cookie
+    {
+        $isProduction = app()->environment('production');
+        
+        return cookie(
+            $name,
+            '',
+            -1,
+            '/',
+            null,
+            $isProduction,
+            true,
+            false,
+            'Strict'
+        );
+    }
 
 
 public function login(Request $request)
@@ -33,24 +73,8 @@ public function login(Request $request)
     $refresh_token = Str::random(64);
 
     return response()->json(['message' => 'Connecté'])
-        ->cookie(
-            'auth_token',
-            $token,
-            15, // 15 minutes (accès court terme)
-            '/',
-            null,
-            true,  // HttpOnly
-            true   // Secure (HTTPS only)
-        )
-        ->cookie(
-            'refresh_token',
-            $refresh_token,
-            60 * 24 * 7, // 7 jours (en minutes)
-            '/',
-            null,
-            true,  // HttpOnly
-            true   // Secure (HTTPS only)
-        );
+        ->withCookie($this->createSecureCookie('auth_token', $token, 15))
+        ->withCookie($this->createSecureCookie('refresh_token', $refresh_token, 60 * 24 * 7));
 }
 
     public function register(Request $request)
@@ -103,31 +127,15 @@ public function login(Request $request)
         'message' => 'Compte créé avec succès',
         'user' => $user
     ], 201)
-        ->cookie(
-            'auth_token',
-            $token,
-            15, // 15 minutes (accès court terme)
-            '/',
-            null,
-            true,  // HttpOnly
-            true   // Secure (HTTPS only)
-        )
-        ->cookie(
-            'refresh_token',
-            $refresh_token,
-            60 * 24 * 7, // 7 jours (en minutes)
-            '/',
-            null,
-            true,  // HttpOnly
-            true   // Secure (HTTPS only)
-        );
+        ->withCookie($this->createSecureCookie('auth_token', $token, 15))
+        ->withCookie($this->createSecureCookie('refresh_token', $refresh_token, 60 * 24 * 7));
     }
 
 
     public function logout(Request $request)
     {
-    return response()->json(['message' => 'Déconnecté'])
-        ->cookie('auth_token', '', -1, '/', null, true, true)
-        ->cookie('refresh_token', '', -1, '/', null, true, true);
+        return response()->json(['message' => 'Déconnecté'])
+            ->withCookie($this->createExpiredCookie('auth_token'))
+            ->withCookie($this->createExpiredCookie('refresh_token'));
     }  
 }
