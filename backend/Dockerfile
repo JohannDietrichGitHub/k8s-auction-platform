@@ -5,7 +5,7 @@ RUN apk add --no-cache \
     nginx libpng-dev libzip-dev zip unzip icu-dev git autoconf g++ make openssl-dev
 
 # Extensions PHP
-RUN pecl install mongodb && docker-php-ext-enable mongodb
+RUN pecl install mongodb redis && docker-php-ext-enable mongodb redis
 RUN docker-php-ext-install pdo_mysql gd bcmath zip intl
 
 COPY ./docker/nginx.conf /etc/nginx/http.d/default.conf

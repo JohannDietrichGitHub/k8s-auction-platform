@@ -41,7 +41,8 @@ const submit = async () => {
   loading.value = true
   try {
     const article = await createArticle(form.value)
-    router.push({ name: 'article-detail', params: { id: article._id } })
+    const articleId = article._id || article.id
+    router.push({ name: 'article-detail', params: { id: articleId } })
   } catch (err: any) {
     if (err.response?.data?.errors) {
       const messages = Object.values(err.response.data.errors).flat()

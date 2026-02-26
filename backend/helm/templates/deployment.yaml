@@ -18,6 +18,7 @@ spec:
         linkerd.io/inject: "enabled"
         config.linkerd.io/skip-outbound-ports: "27017"
     spec:
+      automountServiceAccountToken: false
       imagePullSecrets:
         - name: gitlab-regcred
       containers:

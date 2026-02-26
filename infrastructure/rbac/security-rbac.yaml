@@ -1,0 +1,108 @@
+---
+# 1. LE ROLE DE DEPLOYEUR (On le transforme en ClusterRole pour pouvoir le réutiliser partout)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: gitlab-deployer-cluster-role
+rules:
+  - apiGroups: ["", "apps", "networking.k8s.io", "batch", "extensions", "rbac.authorization.k8s.io", "monitoring.coreos.com", "policy"]
+    resources: ["*"]
+    verbs: ["*"]
+
+---
+# 2. ACCÈS SUR NS-COLLECTOR (Apps, MongoDB, Ingress)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: gitlab-agent-binding-collector
+  namespace: ns-collector
+subjects:
+  - kind: ServiceAccount
+    name: collector-runner-gitlab-agent
+    namespace: gitlab-agent-collector-runner
+roleRef:
+  kind: ClusterRole
+  name: gitlab-deployer-cluster-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# 3. ACCÈS SUR MONITORING (Prometheus, Grafana)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: gitlab-agent-binding-monitoring
+  namespace: monitoring
+subjects:
+  - kind: ServiceAccount
+    name: collector-runner-gitlab-agent
+    namespace: gitlab-agent-collector-runner
+roleRef:
+  kind: ClusterRole
+  name: gitlab-deployer-cluster-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# 4. ACCÈS SUR KUBE-SYSTEM (Pour l'Ingress/Traefik si besoin)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: gitlab-agent-binding-system
+  namespace: kube-system
+subjects:
+  - kind: ServiceAccount
+    name: collector-runner-gitlab-agent
+    namespace: gitlab-agent-collector-runner
+roleRef:
+  kind: ClusterRole
+  name: gitlab-deployer-cluster-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# 5. LE RÔLE LECTURE SEULE (Inchangé)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: readonly-role
+  namespace: ns-collector
+rules:
+  - apiGroups: ["", "apps"]
+    resources: ["pods", "deployments", "services", "pods/log"]
+    verbs: ["get", "list", "watch"]
+---
+# 6. LE PASS COULOIR : Droits globaux indispensables pour Helm (Prometheus/Ingress)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: gitlab-helm-global-role
+rules:
+  # Droit de gérer les rôles globaux (Requis par Prometheus)
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["clusterroles", "clusterrolebindings"]
+    verbs: ["*"]
+  # Droit de créer des CRDs (Requis par Prometheus et Traefik)
+  - apiGroups: ["apiextensions.k8s.io"]
+    resources: ["customresourcedefinitions"]
+    verbs: ["*"]
+  # Droit de gérer les Webhooks (Requis par Prometheus Operator)
+  - apiGroups: ["admissionregistration.k8s.io"]
+    resources: ["mutatingwebhookconfigurations", "validatingwebhookconfigurations"]
+    verbs: ["*"]
+  # -> ON AJOUTE ÇA POUR LES ROLES D'ADMISSION DE PROMETHEUS <-
+  - apiGroups: ["admission.k8s.io", "apiregistration.k8s.io"]
+    resources: ["*"]
+    verbs: ["*"]
+
+---
+# 7. AFFECTATION GLOBALE (ClusterRoleBinding = Autorisation sur tout le cluster)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: gitlab-agent-global-binding
+subjects:
+  - kind: ServiceAccount
+    name: collector-runner-gitlab-agent
+    namespace: gitlab-agent-collector-runner
+roleRef:
+  kind: ClusterRole
+  name: gitlab-helm-global-role
+  apiGroup: rbac.authorization.k8s.io
