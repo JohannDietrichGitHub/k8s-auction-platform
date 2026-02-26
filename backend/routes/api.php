@@ -29,7 +29,7 @@ Route::prefix('users')->group(function (){
 
     Route::middleware('jwt.auth')->group(function () {
             Route::get('/profile', [UserController::class, 'profile']);
-            Route::get('/refresh', function() {
+            Route::post('/refresh', function() {
                 // Récupère l'utilisateur actuel depuis le token
                 $user = JWTAuth::parseToken()->authenticate();
 
@@ -44,6 +44,7 @@ Route::prefix('users')->group(function (){
         });
 
     Route::post('/register', [AuthController::class, 'register']);
+    Route::get('/logout', [AuthController::class, 'logout']);
     
 
 });

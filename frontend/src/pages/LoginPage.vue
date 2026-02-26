@@ -58,18 +58,10 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import axios from 'axios'
+import { useRouter } from 'vue-router'
+import { postLogin } from '../services/api'
 
-// Typage de l'utilisateur
-interface User {
-  name: string
-  [key: string]: any
-}
-
-// Typage de l'événement émis
-const emit = defineEmits<{
-  (e: 'login-success', payload: { access_token: string; user: User }): void
-}>()
+const router = useRouter()
 
 // Variables réactives
 const email = ref('')
@@ -89,25 +81,15 @@ async function login() {
   isLoading.value = true
 
   try {
-    const res = await axios.post('http://localhost/api/users/login', {
-      email: email.value,
-      password: password.value,
-    })
+    await postLogin(email.value, password.value)
 
-    // Sauvegarder le token dans le localStorage
-    localStorage.setItem('access_token', res.data.access_token)
-    localStorage.setItem('user', JSON.stringify(res.data.user))
-
-    // On émet l'événement avec le token et l'user
-    emit('login-success', {
-      access_token: res.data.access_token,
-      user: res.data.user,
-    })
-
-    // On vide les champs et erreurs
+    // Vider les champs et rediriger
     email.value = ''
     password.value = ''
     errorMessage.value = ''
+    
+    // Rediriger vers la page d'accueil
+    router.push('/')
   } catch (err: any) {
     errorMessage.value = err.response?.data?.message || 'Erreur de connexion'
   } finally {

@@ -1,36 +1,31 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import axios from 'axios'
+import { getProfile, postLogout } from '../services/api'
 
 const router = useRouter()
 const isLoggedIn = ref(false)
 const user = ref<any>(null)
 
 const checkAuth = async () => {
-  const token = localStorage.getItem('access_token')
-  if (!token) {
-    isLoggedIn.value = false
-    return
-  }
-
   try {
-    const res = await axios.get('http://localhost/api/users/profile', {
-      headers: { Authorization: `Bearer ${token}` }
-    })
-    user.value = res.data.user
+    const res = await getProfile()
+    user.value = res.user
     isLoggedIn.value = true
   } catch (err) {
-    // Token invalide, on le supprime
-    localStorage.removeItem('access_token')
-    localStorage.removeItem('user')
+    // Cookie invalide ou expiré
     isLoggedIn.value = false
   }
 }
 
-const logout = () => {
-  localStorage.removeItem('access_token')
-  localStorage.removeItem('user')
+const logout = async () => {
+  try {
+    // Appeler le backend pour vider les cookies
+    await postLogout()
+  } catch (err) {
+    console.error('Logout failed', err)
+  }
+  // Vider l'état local
   isLoggedIn.value = false
   user.value = null
   router.push('/')
@@ -70,15 +65,9 @@ onMounted(checkAuth)
           <template v-if="!isLoggedIn">
             <RouterLink
               to="/login"
-              class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors"
-            >
-              Connexion
-            </RouterLink>
-            <RouterLink
-              to="/register"
               class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
             >
-              Inscription
+              Connexion
             </RouterLink>
           </template>
 

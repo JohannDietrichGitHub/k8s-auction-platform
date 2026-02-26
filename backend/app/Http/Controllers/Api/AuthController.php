@@ -29,12 +29,25 @@ public function login(Request $request)
 
     $refresh_token = Str::random(64);
 
-    return response()->json([
-        'access_token' => $token,
-        'token_type' => 'bearer',
-        'refresh_token' => $refresh_token,
-        'expires_in' => JWTAuth::factory()->getTTL() * 60,
-    ]);
+    return response()->json(['message' => 'Connecté'])
+        ->cookie(
+            'auth_token',
+            $token,
+            15, // 15 minutes (accès court terme)
+            '/',
+            null,
+            true,  // HttpOnly
+            true   // Secure (HTTPS only)
+        )
+        ->cookie(
+            'refresh_token',
+            $refresh_token,
+            60 * 24 * 7, // 7 jours (en minutes)
+            '/',
+            null,
+            true,  // HttpOnly
+            true   // Secure (HTTPS only)
+        );
 }
 
     public function register(Request $request)
@@ -84,4 +97,12 @@ public function login(Request $request)
         'token_type' => 'bearer',
     ], 201);
     }
+
+
+    public function logout(Request $request)
+    {
+    return response()->json(['message' => 'Déconnecté'])
+        ->cookie('auth_token', '', -1, '/', null, true, true)
+        ->cookie('refresh_token', '', -1, '/', null, true, true);
+    }  
 }
