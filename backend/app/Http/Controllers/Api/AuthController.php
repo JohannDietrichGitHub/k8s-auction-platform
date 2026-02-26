@@ -91,6 +91,33 @@ class AuthController extends Controller
         return $refreshToken;
     }
 
+    /**
+     * Vérifie si l'environnement client a changé de manière suspecte
+     * Retourne true si le changement est suspect, false sinon
+     */
+    private function isEnvironmentSuspicious(RefreshToken $storedToken, Request $request): bool
+    {
+        $currentIp = $request->ip();
+        $currentUserAgent = $request->userAgent();
+        
+        // Changement d'IP ET de User-Agent = très suspect (vol probable)
+        $ipChanged = $storedToken->ip_address !== $currentIp;
+        $userAgentChanged = $storedToken->user_agent !== $currentUserAgent;
+        
+        // Si les deux changent, c'est suspect
+        if ($ipChanged && $userAgentChanged) {
+            return true;
+        }
+        
+        // Changement de User-Agent seul = suspect (le navigateur ne change pas normalement)
+        // Note: On tolère le changement d'IP seul car c'est courant (mobile, VPN, etc.)
+        if ($userAgentChanged) {
+            return true;
+        }
+        
+        return false;
+    }
+
 
 public function login(Request $request)
 {
@@ -190,6 +217,22 @@ public function login(Request $request)
 
         if (!$storedToken) {
             return response()->json(['message' => 'Refresh token invalide ou expiré'], 401);
+        }
+
+        // Vérifier si l'environnement est suspect (changement IP/User-Agent)
+        if ($this->isEnvironmentSuspicious($storedToken, $request)) {
+            // Supprimer le token compromis
+            $storedToken->delete();
+            
+            // Optionnel: Supprimer TOUS les refresh tokens de cet utilisateur (nuclear option)
+            // RefreshToken::where('user_id', $storedToken->user_id)->delete();
+            
+            return response()->json([
+                'message' => 'Session invalidée pour raison de sécurité. Veuillez vous reconnecter.',
+                'reason' => 'environment_change'
+            ], 401)
+                ->withCookie($this->createExpiredCookie('auth_token'))
+                ->withCookie($this->createExpiredCookie('refresh_token'));
         }
 
         // Récupérer l'utilisateur
