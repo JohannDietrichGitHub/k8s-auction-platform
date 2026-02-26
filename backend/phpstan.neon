@@ -11,8 +11,4 @@ parameters:
   excludePaths:
     - tests
     - vendor
-  ignoreErrors:
-    # Ignore les erreurs de Facade JWTAuth (classe dynamique)
-    - '#Call to (an )?undefined (static )?method Tymon\\JWTAuth\\Facades\\JWTAuth::#'
-    - '#Class Tymon\\JWTAuth\\JWTManager not found#'
-    - '#Access to an undefined property#'
+  reportUnmatchedIgnoredErrors: false
