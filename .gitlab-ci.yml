@@ -118,6 +118,10 @@ deploy_monitoring:
     - helm repo update
     - helm upgrade --install monitoring prometheus-community/kube-prometheus-stack --namespace monitoring --create-namespace -f infrastructure/moniteur/alertmanager-values.yaml
     - helm upgrade --install elasticsearch elastic/elasticsearch --namespace monitoring --set replicas=1 --set minimumMasterNodes=1 --set resources.requests.memory=2Gi --set resources.limits.memory=4Gi --set secret.password="${ELASTIC_PASSWORD}" --wait --timeout 15m
+
+    - kubectl delete secret kibana-kibana-es-token -n monitoring --ignore-not-found
+    - kubectl delete jobs -n monitoring -l release=kibana --ignore-not-found
+
     - helm upgrade --install kibana elastic/kibana --namespace monitoring --set clusterHealthCheckParams="wait_for_status=yellow&timeout=1s" --wait --timeout 15m
     - helm upgrade --install filebeat elastic/filebeat --namespace monitoring --set resources.requests.memory=200Mi --set resources.limits.memory=1Gi --set extraEnvs[0].name=ELASTICSEARCH_USERNAME --set extraEnvs[0].value=elastic --set extraEnvs[1].name=ELASTICSEARCH_PASSWORD --set extraEnvs[1].value="${ELASTIC_PASSWORD}" --set extraEnvs[2].name=ELASTICSEARCH_HOSTS --set extraEnvs[2].value="elasticsearch-master:9200" --set secretMounts[0].name=elasticsearch-master-certs --set secretMounts[0].secretName=elasticsearch-master-certs --set secretMounts[0].path=/usr/share/filebeat/certs --set secretMounts[0].readOnly=true --wait --timeout 15m
   only:
