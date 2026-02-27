@@ -1,33 +1,13 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { onMounted } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { getProfile, postLogout } from '../services/api'
+import { useAuth } from '../stores/auth'
 
 const router = useRouter()
-const isLoggedIn = ref(false)
-const user = ref<any>(null)
-
-const checkAuth = async () => {
-  try {
-    const res = await getProfile()
-    user.value = res.user
-    isLoggedIn.value = true
-  } catch (err) {
-    // Cookie invalide ou expiré
-    isLoggedIn.value = false
-  }
-}
+const { isLoggedIn, user, checkAuth, logout: authLogout } = useAuth()
 
 const logout = async () => {
-  try {
-    // Appeler le backend pour vider les cookies
-    await postLogout()
-  } catch (err) {
-    console.error('Logout failed', err)
-  }
-  // Vider l'état local
-  isLoggedIn.value = false
-  user.value = null
+  await authLogout()
   router.push('/')
 }
 

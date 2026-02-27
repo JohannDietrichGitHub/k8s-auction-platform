@@ -83,9 +83,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
-import { postRegister } from '../services/api'
+import { postRegister, getProfile } from '../services/api'
+import { useAuth } from '../stores/auth'
 
 const router = useRouter()
+const { setLoggedIn } = useAuth()
 
 // Variables réactives
 const name = ref('')
@@ -113,6 +115,10 @@ async function register() {
 
   try {
     await postRegister(name.value, email.value, password.value, passwordConfirmation.value)
+
+    // Récupérer les infos utilisateur et mettre à jour le store
+    const profileRes = await getProfile()
+    setLoggedIn(profileRes.user)
 
     // Vider les champs et rediriger
     name.value = ''
