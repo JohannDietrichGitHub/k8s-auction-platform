@@ -114,7 +114,12 @@ deploy_monitoring:
   script:
     - kubectl config use-context maalsi-p5/cube-3:collector-runner
     - helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+    - helm repo add elastic https://helm.elastic.co
     - helm repo update
     - helm upgrade --install monitoring prometheus-community/kube-prometheus-stack --namespace monitoring --create-namespace -f infrastructure/moniteur/alertmanager-values.yaml
-  only:
-    - main
+
+    - helm upgrade --install elasticsearch elastic/elasticsearch --namespace monitoring --set replicas=1 --set minimumMasterNodes=1 --set resources.requests.memory=2Gi --set resources.limits.memory=4Gi
+
+    - helm upgrade --install kibana elastic/kibana --namespace monitoring
+
+    - helm upgrade --install filebeat elastic/filebeat --namespace monitoring
