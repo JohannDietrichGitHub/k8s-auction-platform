@@ -117,7 +117,6 @@ deploy_monitoring:
     - helm repo add elastic https://helm.elastic.co
     - helm repo update
     - helm upgrade --install monitoring prometheus-community/kube-prometheus-stack --namespace monitoring --create-namespace -f infrastructure/moniteur/alertmanager-values.yaml
-
-    - helm upgrade --install elasticsearch elastic/elasticsearch --namespace monitoring --set replicas=1 --set minimumMasterNodes=1 --set resources.requests.memory=2Gi --set resources.limits.memory=4Gi --set "extraEnvs[0].name=xpack.security.enabled,extraEnvs[0].value=false,extraEnvs[1].name=xpack.security.http.ssl.enabled,extraEnvs[1].value=false" --timeout 15m
-    - helm upgrade --install kibana elastic/kibana --namespace monitoring --set elasticsearchHosts="http://elasticsearch-master:9200" --timeout 15m
-    - helm upgrade --install filebeat elastic/filebeat --namespace monitoring --set livenessProbe.enabled=false --set readinessProbe.enabled=false --set resources.requests.memory=200Mi --set resources.limits.memory=1Gi --timeout 15m
+    - helm upgrade --install elasticsearch elastic/elasticsearch --namespace monitoring --set replicas=1 --set minimumMasterNodes=1 --set resources.requests.memory=2Gi --set resources.limits.memory=4Gi --set secret.password="${ELASTIC_PASSWORD}" --wait --timeout 15m
+    - helm upgrade --install kibana elastic/kibana --namespace monitoring --wait --timeout 15m
+    - helm upgrade --install filebeat elastic/filebeat --namespace monitoring --set livenessProbe.enabled=false --set readinessProbe.enabled=false --set extraEnvs[0].name=ELASTICSEARCH_USERNAME --set extraEnvs[0].value=elastic --set extraEnvs[1].name=ELASTICSEARCH_PASSWORD --set extraEnvs[1].value="${ELASTIC_PASSWORD}" --set extraEnvs[2].name=ELASTICSEARCH_HOSTS --set extraEnvs[2].value="https://elasticsearch-master:9200" --wait --timeout 15m
