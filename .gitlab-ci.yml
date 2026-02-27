@@ -122,4 +122,4 @@ deploy_monitoring:
 
     - helm upgrade --install kibana elastic/kibana --namespace monitoring
 
-    - helm upgrade --install filebeat elastic/filebeat --namespace monitoring
+    - helm upgrade --install filebeat elastic/filebeat --namespace monitoring --set livenessProbe.enabled=false --set readinessProbe.enabled=false --set resources.requests.memory=200Mi --set resources.limits.memory=1Gi
