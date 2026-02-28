@@ -33,5 +33,11 @@ RUN composer dump-autoload --optimize --no-dev --classmap-authoritative
 # Étape 4 : Droits
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
+# 1. On force PHP-FPM à ne pas cacher ses erreurs et à lire les variables d'environnement
+RUN echo "[www]" > /usr/local/etc/php-fpm.d/zz-logs.conf && echo "catch_workers_output = yes" >> /usr/local/etc/php-fpm.d/zz-logs.conf && echo "decorate_workers_output = no" >> /usr/local/etc/php-fpm.d/zz-logs.conf && echo "clear_env = no" >> /usr/local/etc/php-fpm.d/zz-logs.conf
+
+# 2. On redirige les logs cachés de NGINX vers la console principale (stdout/stderr)
+RUN ln -sf /dev/stdout /var/log/nginx/access.log && ln -sf /dev/stderr /var/log/nginx/error.log
+
 EXPOSE 80
 CMD ["sh", "-c", "nginx && php-fpm"]
