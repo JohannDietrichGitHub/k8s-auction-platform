@@ -6,6 +6,7 @@ sast:
     - composer install --no-interaction --no-progress
   script:
     - vendor/bin/phpstan analyse --memory-limit=2G
+    - vendor/bin/phpunit tests/Unit/AuthControllerTest.php
   needs:
     - build_images
   allow_failure: true
