@@ -4,6 +4,13 @@ namespace App\Models;
 
 use MongoDB\Laravel\Eloquent\Model;
 
+/**
+ * @property int $user_id
+ * @property string $token_hash
+ * @property \Carbon\Carbon $expires_at
+ * @property string $user_agent
+ * @property string $ip_address
+ */
 class RefreshToken extends Model
 {
     protected $connection = 'mongodb';
