@@ -134,7 +134,7 @@ public function login(Request $request)
     }
 
     // Récupérer l'utilisateur connecté
-    /** @phpstan-ignore-next-line */
+    /** @var User */
     $user = JWTAuth::user();
 
     // Générer et stocker le refresh token
@@ -185,7 +185,6 @@ public function login(Request $request)
     ]);
 
     // Générer le token JWT pour le nouvel utilisateur
-    /** @phpstan-ignore-next-line */
     $token = JWTAuth::fromUser($user);
     
     // Générer et stocker le refresh token
