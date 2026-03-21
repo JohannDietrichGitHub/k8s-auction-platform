@@ -8,12 +8,13 @@ unit_tests:
     MONGO_INITDB_ROOT_USERNAME: admin
     MONGO_INITDB_ROOT_PASSWORD: password
     DB_CONNECTION: mongodb
-    DB_DSN: mongodb://admin:password@mongodb:27017/laravel_db_testing?authSource=admin
+    DB_DSN: "mongodb://admin:password@mongodb:27017/laravel_db_testing?authSource=admin"
     DB_DATABASE: laravel_db_testing
   before_script:
     - cd backend
     - composer install --no-interaction --no-progress
-    - php -r "for ($i=0; $i<30; $i++) { try { $m = new MongoDB\\Driver\\Manager(getenv('DB_DSN')); $m->executeCommand(getenv('DB_DATABASE') ?: 'admin', new MongoDB\\Driver\\Command(['ping' => 1])); echo 'MongoDB prêt'.PHP_EOL; exit(0);} catch (Throwable $e) { sleep(1);} } fwrite(STDERR, 'MongoDB indisponible'.PHP_EOL); exit(1);"
+    - >
+      php -r 'for ($i=0; $i<30; $i++) { try { $m = new MongoDB\Driver\Manager(getenv("DB_DSN")); $m->executeCommand(getenv("DB_DATABASE") ?: "admin", new MongoDB\Driver\Command(["ping" => 1])); echo "MongoDB pret".PHP_EOL; exit(0);} catch (Throwable $e) { sleep(1);} } fwrite(STDERR, "MongoDB indisponible".PHP_EOL); exit(1);'
   script:
     - vendor/bin/phpunit --testsuite Unit
   needs:
