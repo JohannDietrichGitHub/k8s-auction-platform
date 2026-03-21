@@ -10,6 +10,7 @@ sast:
     DB_CONNECTION: mongodb
     DB_DSN: "mongodb://admin:password@mongodb:27017/laravel_db_testing?authSource=admin"
     DB_DATABASE: laravel_db_testing
+    JWT_SECRET: "a_very_long_secret_key_for_testing_jwt_authentication_that_is_at_least_256_bits_long_and_secure_1234567890"
   before_script:
     - cd backend
     - composer install --no-interaction --no-progress
