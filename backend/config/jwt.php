@@ -101,7 +101,7 @@ return [
     |
     */
 
-    'ttl' => env('JWT_TTL', 60),
+    'ttl' => env('JWT_TTL', 15),  // 15 minutes - synchronisé avec AUTH_TOKEN_EXPIRY_MINUTES
 
     /*
     |--------------------------------------------------------------------------

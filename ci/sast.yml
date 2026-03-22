@@ -1,11 +1,25 @@
 sast:
   stage: test
   image: $CI_REGISTRY_IMAGE/backend:latest
+  services:
+    - name: mongo:7
+      alias: mongodb
+  variables:
+    MONGO_INITDB_ROOT_USERNAME: admin
+    MONGO_INITDB_ROOT_PASSWORD: password
+    DB_CONNECTION: mongodb
+    DB_DSN: "mongodb://admin:password@mongodb:27017/laravel_db_testing?authSource=admin"
+    DB_DATABASE: laravel_db_testing
+    JWT_SECRET: "a_very_long_secret_key_for_testing_jwt_authentication_that_is_at_least_256_bits_long_and_secure_1234567890"
   before_script:
     - cd backend
     - composer install --no-interaction --no-progress
+    - php artisan config:clear
+    - >
+      php -r 'for ($i=0; $i<30; $i++) { try { $m = new MongoDB\Driver\Manager(getenv("DB_DSN")); $m->executeCommand(getenv("DB_DATABASE") ?: "admin", new MongoDB\Driver\Command(["ping" => 1])); echo "MongoDB pret".PHP_EOL; exit(0);} catch (Throwable $e) { sleep(1);} } fwrite(STDERR, "MongoDB indisponible".PHP_EOL); exit(1);'
   script:
     - vendor/bin/phpstan analyse --memory-limit=2G
+    - vendor/bin/phpunit tests/Unit/AuthControllerTest.php
   needs:
     - build_images
   allow_failure: true
