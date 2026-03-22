@@ -10,40 +10,45 @@ const api = axios.create({
 })
 
 let isRefreshing = false
+let refreshPromise: Promise<any> | null = null
 
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config
 
-    // Routes à exclure du refresh automatique
-    const excludedPaths = ['/users/login', '/users/register', '/users/refresh']
+    // Routes à exclure du refresh automatique (routes d'auth + profile qui peut échouer normalement)
+    const excludedPaths = ['/users/login', '/users/register', '/users/refresh', '/users/profile', '/users/logout']
     const isExcludedPath = excludedPaths.some(path => originalRequest.url?.includes(path))
 
     // Si erreur 401 ET ce n'est pas une route exclue ET ce n'est pas déjà une tentative de refresh
     if (error.response?.status === 401 && !isExcludedPath && !originalRequest._retry) {
-      // Éviter les appels multiples au refresh
-      if (isRefreshing) {
-        return Promise.reject(error)
+      originalRequest._retry = true
+
+      // Éviter les appels multiples au refresh - réutiliser la promesse existante
+      if (!isRefreshing) {
+        isRefreshing = true
+        refreshPromise = api.post('/users/refresh')
+          .finally(() => {
+            isRefreshing = false
+            refreshPromise = null
+          })
       }
 
-      originalRequest._retry = true
-      isRefreshing = true
-
       try {
-        // Tenter le refresh
-        await api.post('/users/refresh')
-        isRefreshing = false
+        await refreshPromise
         // Rejouer la requête originale
         return api(originalRequest)
       } catch (refreshError) {
-        isRefreshing = false
-        // Si le refresh échoue, rejeter
-        return Promise.reject(refreshError)
+        // Si le refresh échoue, rejeter l'erreur originale
+        return Promise.reject(error)
       }
     }
 
-    console.error('API Error:', error.message)
+    // Ne pas logger les erreurs 401 sur les routes exclues (comportement normal)
+    if (!(error.response?.status === 401 && isExcludedPath)) {
+      console.error('API Error:', error.message)
+    }
     return Promise.reject(error)
   },
 )
@@ -135,7 +140,7 @@ export const getProfile = async () => {
 }
 
 export const postLogout = async () => {
-  const res = await api.get('/users/logout')
+  const res = await api.post('/users/logout')
   return res.data
 }
 

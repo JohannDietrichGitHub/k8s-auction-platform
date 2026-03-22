@@ -4,52 +4,23 @@ use App\Models\User;
 use App\Models\Collection;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\BidController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\RegisterController;
 use App\Http\Controllers\Api\UserController;
-use Tymon\JWTAuth\Facades\JWTAuth;
 
 // --- SERVICE USER (Pod backend-user) ---
-Route::prefix('users')->group(function () {
-    Route::get('/', function () {
-        return response()->json([
-            'service' => 'Users Service',
-            'pod' => gethostname(),
-            'data' => User::all()
-        ]);
-    });
-
-});
-
 //création du JWT
 Route::prefix('users')->group(function (){
-    Route::post('/login', [AuthController::class, 'login']);
+    // Routes publiques avec rate limiting
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
+    Route::post('/refresh', [AuthController::class, 'refresh'])->middleware('throttle:refresh');
+    Route::post('/logout', [AuthController::class, 'logout']);
 
+    // Routes protégées (requiert JWT valide)
     Route::middleware('jwt.auth')->group(function () {
-            Route::get('/profile', [UserController::class, 'profile']);
-            Route::post('/refresh', function() {
-                /** @var \Tymon\JWTAuth\JWTManager $jwt */
-                $jwt = JWTAuth::getFacadeRoot();
-                
-                // Récupère l'utilisateur actuel depuis le token
-                $user = $jwt->parseToken()->authenticate();
-
-                // Rafraîchit le token
-                $token = $jwt->parseToken()->refresh();
-
-                return response()->json([
-                    'user' => $user,
-                    'access_token' => $token
-                ]);
-            });
-        });
-
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::get('/logout', [AuthController::class, 'logout']);
-    
-
+        Route::get('/profile', [UserController::class, 'profile']);
+    });
 });
 
 
@@ -81,9 +52,14 @@ Route::prefix('collections')->group(function () {
 
 // --- SERVICE ENCHÈRES ---
 Route::prefix('articles')->group(function () {
+    // Routes publiques (consultation)
     Route::get('/', [ArticleController::class, 'index']);
     Route::get('/{id}', [ArticleController::class, 'show']);
-    Route::post('/', [ArticleController::class, 'store']);
     Route::get('/{articleId}/bids', [BidController::class, 'index']);
-    Route::post('/{articleId}/bids', [BidController::class, 'store']);
+    
+    // Routes protégées (création - requiert authentification)
+    Route::middleware('jwt.auth')->group(function () {
+        Route::post('/', [ArticleController::class, 'store']);
+        Route::post('/{articleId}/bids', [BidController::class, 'store']);
+    });
 });

@@ -4,6 +4,18 @@ namespace App\Models;
 
 use MongoDB\Laravel\Eloquent\Model;
 
+/**
+ * @property string $title
+ * @property string $description
+ * @property string $category
+ * @property string $condition
+ * @property float $starting_price
+ * @property float $current_price
+ * @property string $seller_name
+ * @property string $status
+ * @property \Carbon\Carbon|null $ends_at
+ * @property int $bids_count
+ */
 class Article extends Model
 {
     protected $connection = 'mongodb';
