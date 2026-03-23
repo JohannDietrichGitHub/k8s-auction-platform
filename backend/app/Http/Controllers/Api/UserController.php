@@ -9,12 +9,11 @@ use Tymon\JWTAuth\Facades\JWTAuth;
 
 class UserController extends Controller
 {
-        public function profile()
+    public function profile()
     {
         try {
-            /** @var \Tymon\JWTAuth\JWTManager $jwt */
-            $jwt = JWTAuth::getFacadeRoot();
-            $user = $jwt->parseToken()->authenticate();
+            /** @phpstan-ignore-next-line */
+            $user = JWTAuth::parseToken()->authenticate();
 
             if (! $user) {
                 return response()->json(['message' => 'Utilisateur non trouvé'], 404);
