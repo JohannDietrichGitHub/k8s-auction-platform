@@ -22,15 +22,13 @@ class AuthController extends Controller
      */
     private function createSecureCookie(string $name, string $value, int $minutes): \Symfony\Component\HttpFoundation\Cookie
     {
-        $isProduction = app()->environment('production');
-        
         return cookie(
             $name,
             $value,
             $minutes,
             '/',
             null,
-            $isProduction,  // Secure: true uniquement en production (HTTPS)
+            false,          // Secure: forcé à false pour démo HTTP
             true,           // HttpOnly: toujours true
             false,          // Raw
             'Strict'        // SameSite: protection CSRF
@@ -42,15 +40,13 @@ class AuthController extends Controller
      */
     private function createExpiredCookie(string $name): \Symfony\Component\HttpFoundation\Cookie
     {
-        $isProduction = app()->environment('production');
-        
         return cookie(
             $name,
             '',
             -1,
             '/',
             null,
-            $isProduction,
+            false,
             true,
             false,
             'Strict'
